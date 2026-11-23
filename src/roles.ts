@@ -1,6 +1,8 @@
 import type { FastifyBaseLogger } from 'fastify';
 
 import type { ServiceRole } from './config/schema.js';
+import type { AppConfig } from './config/types.js';
+import type { DbClient } from './infrastructure/database/client.js';
 import { createKafkaConsumer } from './consumer/kafka-consumer.js';
 import { createDeliveryWorker } from './delivery/worker.js';
 
@@ -17,18 +19,22 @@ export interface Component {
 
 // Builds the background components for the enabled roles.
 // The 'api' role has no component: it controls which HTTP/gRPC routes are registered.
-export function createRoleComponents(
-  roles: readonly ServiceRole[],
-  log: FastifyBaseLogger,
-): Component[] {
+export interface RoleComponentDeps {
+  config: AppConfig;
+  log: FastifyBaseLogger;
+  db: () => DbClient;
+}
+
+export function createRoleComponents(deps: RoleComponentDeps): Component[] {
+  const roles = deps.config.SERVICE_ROLES;
   const components: Component[] = [];
 
   if (roles.includes('consumer')) {
-    components.push(createKafkaConsumer(log));
+    components.push(createKafkaConsumer(deps));
   }
 
   if (roles.includes('worker')) {
-    components.push(createDeliveryWorker(log));
+    components.push(createDeliveryWorker(deps.log));
   }
 
   return components;

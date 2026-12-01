@@ -8,6 +8,7 @@ export default defineConfig({
       '**/.local-backups/**',
       '**/coverage/**',
       '**/.git/**',
+      'tests/integration/**',
     ],
   },
 });

@@ -58,6 +58,8 @@ export function createKafkaConsumer(options: KafkaConsumerOptions): Component {
       autoCommit: false,
       fromBeginning: true,
     },
+    // Join even if a topic does not exist yet (e.g. before the Matching Engine first publishes).
+    'allow.auto.create.topics': true,
     rebalance_cb: (error: { code: number }) => {
       if (error.code === CODES.ERRORS.ERR__ASSIGN_PARTITIONS) {
         joinedGroup = true;

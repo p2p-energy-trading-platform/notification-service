@@ -28,11 +28,24 @@ describe('parseConfig', () => {
       DATABASE_URL: 'postgres://test:test@localhost:5432/test',
       REDIS_URL: 'redis://localhost:6379',
       SERVICE_ROLES: ['api', 'consumer', 'worker'],
+      KAFKA_BROKERS: ['localhost:9092'],
+      KAFKA_CLIENT_ID: 'notification-service',
+      KAFKA_GROUP_ID: 'notification-service',
+      KAFKA_TRADE_EXECUTED_TOPIC: 'trade.executed',
+      KAFKA_ORDER_STATE_TOPIC: 'order.state',
+      KAFKA_DLQ_TOPIC: 'notification.dlq.v1',
       HTTP_HOST: '0.0.0.0',
       HTTP_PORT: 3000,
       SHUTDOWN_TIMEOUT_MS: 8000,
       LOG_LEVEL: 'info',
     });
+  });
+
+  it('splits KAFKA_BROKERS into a list', () => {
+    expect(parseConfig({ ...requiredEnv, KAFKA_BROKERS: 'a:9092, b:9092' }).KAFKA_BROKERS).toEqual([
+      'a:9092',
+      'b:9092',
+    ]);
   });
 
   it('converts HTTP_PORT from string to number', () => {

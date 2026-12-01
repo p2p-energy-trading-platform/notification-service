@@ -21,7 +21,8 @@
     "db:up": "dotenv -- sh -c 'goose -dir src/infrastructure/database/migrations postgres \"$DATABASE_URL\" up'",
     "db:down": "dotenv -- sh -c 'goose -dir src/infrastructure/database/migrations postgres \"$DATABASE_URL\" down'",
     "db:status": "dotenv -- sh -c 'goose -dir src/infrastructure/database/migrations postgres \"$DATABASE_URL\" status'",
-    "db:reset": "dotenv -- sh -c 'goose -dir src/infrastructure/database/migrations postgres \"$DATABASE_URL\" reset'"
+    "db:reset": "dotenv -- sh -c 'goose -dir src/infrastructure/database/migrations postgres \"$DATABASE_URL\" reset'",
+    "test:integration": "vitest run --config vitest.integration.config.ts"
   },
   "engines": {
     "node": ">=24"
@@ -39,6 +40,8 @@
   },
   "homepage": "https://github.com/p2p-energy-trading-platform/notification-service#readme",
   "dependencies": {
+    "@confluentinc/kafka-javascript": "^1.11.0",
+    "@p2p-energy-trading-platform/typescript-sdk": "github:p2p-energy-trading-platform/typescript-sdk#v1.26.1",
     "@prometheus-io/client": "^0.16.1",
     "dotenv": "^18.0.10",
     "fastify": "^5.12.8",
@@ -50,6 +53,8 @@
   "devDependencies": {
     "@commitlint/cli": "^21.2.4",
     "@commitlint/config-conventional": "^21.2.4",
+    "@testcontainers/kafka": "^12.2.2",
+    "@testcontainers/postgresql": "^12.2.2",
     "@types/node": "^26.6.6",
     "dotenv-cli": "^11.1.0",
     "husky": "^9.1.7",

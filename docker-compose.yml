@@ -28,6 +28,7 @@ services:
     environment:
       DATABASE_URL: ${DOCKER_POSTGRES_URL}
       REDIS_URL: redis://redis:6379
+      KAFKA_BROKERS: kafka:29092
 
     depends_on:
       notification-migrate:
@@ -35,6 +36,8 @@ services:
       postgres:
         condition: service_healthy
       redis:
+        condition: service_healthy
+      kafka:
         condition: service_healthy
 
     networks:

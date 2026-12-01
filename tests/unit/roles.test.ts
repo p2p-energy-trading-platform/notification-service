@@ -37,20 +37,30 @@ describe('SERVICE_ROLES config', () => {
   });
 });
 
+function depsFor(roles: string) {
+  return {
+    config: testConfig({ SERVICE_ROLES: roles }),
+    log: silentLog,
+    db: () => {
+      throw new Error('not used');
+    },
+  };
+}
+
 describe('createRoleComponents', () => {
   it('creates a consumer and a worker for all roles', () => {
-    expect(rolesOf(createRoleComponents(['api', 'consumer', 'worker'], silentLog))).toEqual([
+    expect(rolesOf(createRoleComponents(depsFor('api,consumer,worker')))).toEqual([
       'consumer',
       'worker',
     ]);
   });
 
   it('creates nothing for the api role alone', () => {
-    expect(createRoleComponents(['api'], silentLog)).toEqual([]);
+    expect(createRoleComponents(depsFor('api'))).toEqual([]);
   });
 
   it('creates only the worker for the worker role', () => {
-    expect(rolesOf(createRoleComponents(['worker'], silentLog))).toEqual(['worker']);
+    expect(rolesOf(createRoleComponents(depsFor('worker')))).toEqual(['worker']);
   });
 });
 

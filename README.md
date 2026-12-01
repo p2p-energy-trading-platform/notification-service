@@ -185,6 +185,20 @@ npm test
 npm run build
 ```
 
+Integration tests start real PostgreSQL and Kafka containers (Docker must be running):
+
+```bash
+npm run test:integration
+```
+
+With OrbStack, point Testcontainers to its socket:
+
+```bash
+DOCKER_HOST=unix://$HOME/.orbstack/run/docker.sock \
+TESTCONTAINERS_DOCKER_SOCKET_OVERRIDE=/var/run/docker.sock \
+npm run test:integration
+```
+
 ## 9. Formatting and linting
 
 Automatically fix lint findings:

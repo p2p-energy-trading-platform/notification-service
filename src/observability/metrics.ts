@@ -20,3 +20,17 @@ export const httpRequestDuration = new Histogram({
   labelNames: ['method', 'route'],
   registers: [metricsRegistry],
 });
+
+export const eventsConsumedTotal = new Counter({
+  name: 'notification_events_consumed_total',
+  help: 'Kafka records consumed, by result (ok, skipped, dlq)',
+  labelNames: ['topic', 'result'],
+  registers: [metricsRegistry],
+});
+
+export const eventProcessingRetriesTotal = new Counter({
+  name: 'notification_event_processing_retries_total',
+  help: 'Kafka records retried after a transient error (e.g. PostgreSQL down)',
+  labelNames: ['topic'],
+  registers: [metricsRegistry],
+});

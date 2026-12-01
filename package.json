@@ -21,7 +21,8 @@
     "db:up": "dotenv -- sh -c 'goose -dir src/infrastructure/database/migrations postgres \"$DATABASE_URL\" up'",
     "db:down": "dotenv -- sh -c 'goose -dir src/infrastructure/database/migrations postgres \"$DATABASE_URL\" down'",
     "db:status": "dotenv -- sh -c 'goose -dir src/infrastructure/database/migrations postgres \"$DATABASE_URL\" status'",
-    "db:reset": "dotenv -- sh -c 'goose -dir src/infrastructure/database/migrations postgres \"$DATABASE_URL\" reset'"
+    "db:reset": "dotenv -- sh -c 'goose -dir src/infrastructure/database/migrations postgres \"$DATABASE_URL\" reset'",
+    "test:integration": "vitest run --config vitest.integration.config.ts"
   },
   "engines": {
     "node": ">=24"

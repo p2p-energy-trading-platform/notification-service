@@ -4,7 +4,12 @@ import { describe, expect, it } from 'vitest';
 import { createDecoders, decodeRecord } from '../../src/consumer/decoders.js';
 import { InvalidRecordError } from '../../src/consumer/errors.js';
 import { testConfig } from '../fixtures/config.js';
-import { orderUpdatedBytes, record, tradeExecutedBytes } from '../fixtures/events.js';
+import {
+  orderAcceptedBytes,
+  orderUpdatedBytes,
+  record,
+  tradeExecutedBytes,
+} from '../fixtures/events.js';
 
 const decoders = createDecoders(testConfig());
 
@@ -16,7 +21,16 @@ describe('decodeRecord', () => {
     expect(event?.eventId).toBe('evt-trade-1');
   });
 
+  it('decodes OrderAccepted from order.accepted', () => {
+    const event = decodeRecord(decoders, record('order.accepted', orderAcceptedBytes()));
+
+    expect(event?.name).toBe('order.accepted');
+    expect(event?.eventId).toBe('evt-order-accepted-1');
+  });
+
   it.each([
+    [OrderUpdateType.UPDATED, 'order.updated'],
+    [OrderUpdateType.REJECTED, 'order.rejected'],
     [OrderUpdateType.PARTIALLY_FILLED, 'order.partially_filled'],
     [OrderUpdateType.FILLED, 'order.filled'],
     [OrderUpdateType.CANCELLED, 'order.cancelled'],
@@ -33,6 +47,15 @@ describe('decodeRecord', () => {
     ['empty value', record('trade.executed', null)],
     ['bytes that are not protobuf', record('trade.executed', Buffer.from([0xff, 0xff, 0xff]))],
     ['missing buyer_user_id', record('trade.executed', tradeExecutedBytes({ buyerUserId: '' }))],
+    ['missing trade_id', record('trade.executed', tradeExecutedBytes({ tradeId: '' }))],
+    [
+      'OrderAccepted without order_id',
+      record('order.accepted', orderAcceptedBytes({ orderId: '' })),
+    ],
+    [
+      'OrderUpdated without order_id',
+      record('order.state', orderUpdatedBytes(OrderUpdateType.FILLED, { orderId: '' })),
+    ],
     [
       'missing event_id',
       record('order.state', orderUpdatedBytes(OrderUpdateType.FILLED, { eventId: '' })),

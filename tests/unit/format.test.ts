@@ -28,6 +28,16 @@ describe('createFormatter', () => {
     expect(f.pricePerKwh(253_400)).toBe('AED 0.2534/kWh');
   });
 
+  it.each([
+    [4_000, 10_000, '40%'],
+    [9_999, 10_000, '99%'],
+    [10_000, 10_000, '100%'],
+    [0, 10_000, '0%'],
+    [5, 0, '0%'],
+  ])('formats %i of %i as %s', (part, total, text) => {
+    expect(f.percent(part, total)).toBe(text);
+  });
+
   it('formats dates in the user time zone', () => {
     const instant = '2026-12-01T18:30:00Z';
 

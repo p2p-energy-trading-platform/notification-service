@@ -32,6 +32,7 @@ describe('parseConfig', () => {
       KAFKA_CLIENT_ID: 'notification-service',
       KAFKA_GROUP_ID: 'notification-service',
       KAFKA_TRADE_EXECUTED_TOPIC: 'trade.executed',
+      KAFKA_ORDER_ACCEPTED_TOPIC: 'order.accepted',
       KAFKA_ORDER_STATE_TOPIC: 'order.state',
       KAFKA_DLQ_TOPIC: 'notification.dlq.v1',
       HTTP_HOST: '0.0.0.0',

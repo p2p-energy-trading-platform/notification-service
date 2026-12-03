@@ -1,4 +1,5 @@
 import { fromBinary } from '@bufbuild/protobuf';
+import { OrderAcceptedSchema } from '@p2p-energy-trading-platform/typescript-sdk/gen/gridx/order/v1/order_events_pb';
 import {
   OrderUpdateType,
   OrderUpdatedSchema,
@@ -7,7 +8,7 @@ import { TradeExecutedSchema } from '@p2p-energy-trading-platform/typescript-sdk
 
 import type { AppConfig } from '../config/types.js';
 import { InvalidRecordError } from './errors.js';
-import type { ConsumedRecord, DomainEvent } from './types.js';
+import type { ConsumedRecord, DomainEvent, OrderUpdateEventName } from './types.js';
 
 type Decoder = (value: Uint8Array) => DomainEvent;
 
@@ -36,29 +37,41 @@ const decodeTradeExecuted: Decoder = (value) => {
     event_id: payload.eventId,
     buyer_user_id: payload.buyerUserId,
     seller_user_id: payload.sellerUserId,
+    trade_id: payload.tradeId,
+    buy_order_id: payload.buyOrderId,
+    sell_order_id: payload.sellOrderId,
   });
 
   return { name: 'trade.executed', eventId: payload.eventId, payload };
 };
 
+const decodeOrderAccepted: Decoder = (value) => {
+  const payload = decodeProtobuf(() => fromBinary(OrderAcceptedSchema, value));
+
+  requireFields({ event_id: payload.eventId, user_id: payload.userId, order_id: payload.orderId });
+
+  return { name: 'order.accepted', eventId: payload.eventId, payload };
+};
+
 const decodeOrderUpdated: Decoder = (value) => {
   const payload = decodeProtobuf(() => fromBinary(OrderUpdatedSchema, value));
 
-  requireFields({ event_id: payload.eventId, user_id: payload.userId });
+  requireFields({ event_id: payload.eventId, user_id: payload.userId, order_id: payload.orderId });
 
   if (payload.eventType === OrderUpdateType.UNSPECIFIED) {
     throw new InvalidRecordError('event_type is UNSPECIFIED');
   }
 
-  // e.g. OrderUpdateType.PARTIALLY_FILLED -> 'order.partially_filled'
-  const type = (OrderUpdateType[payload.eventType] ?? `unknown_${payload.eventType}`).toLowerCase();
+  const type = OrderUpdateType[payload.eventType];
+  const name = (type ? `order.${type.toLowerCase()}` : 'order.unknown') as OrderUpdateEventName;
 
-  return { name: `order.${type}`, eventId: payload.eventId, payload };
+  return { name, eventId: payload.eventId, payload };
 };
 
 export function createDecoders(config: AppConfig): Map<string, Decoder> {
   return new Map([
     [config.KAFKA_TRADE_EXECUTED_TOPIC, decodeTradeExecuted],
+    [config.KAFKA_ORDER_ACCEPTED_TOPIC, decodeOrderAccepted],
     [config.KAFKA_ORDER_STATE_TOPIC, decodeOrderUpdated],
   ]);
 }

@@ -142,7 +142,11 @@ export function createKafkaConsumer(options: KafkaConsumerOptions): Component {
       await producer.connect();
       await consumer.connect();
       await consumer.subscribe({
-        topics: [config.KAFKA_TRADE_EXECUTED_TOPIC, config.KAFKA_ORDER_STATE_TOPIC],
+        topics: [
+          config.KAFKA_TRADE_EXECUTED_TOPIC,
+          config.KAFKA_ORDER_ACCEPTED_TOPIC,
+          config.KAFKA_ORDER_STATE_TOPIC,
+        ],
       });
 
       await consumer.run({

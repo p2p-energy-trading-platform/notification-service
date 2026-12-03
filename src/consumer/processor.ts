@@ -35,9 +35,19 @@ export function createRecordProcessor(deps: RecordProcessorDeps) {
       return 'skipped';
     }
 
-    await deps.db().begin(async (tx) => {
-      await handler(event, { tx, record });
-    });
+    try {
+      await deps.db().begin(async (tx) => {
+        await handler(event, { tx, record });
+      });
+    } catch (error) {
+      // Bad event data (e.g. a user id that is not a UUID): retrying will never succeed.
+      if (error instanceof InvalidRecordError) {
+        await deps.dlq.publish(record, error);
+        return 'dlq';
+      }
+
+      throw error;
+    }
 
     return 'ok';
   };

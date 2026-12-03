@@ -2,6 +2,7 @@ import { describe, expect, it, vi } from 'vitest';
 
 import { createDecoders } from '../../src/consumer/decoders.js';
 import { type DlqPublisher, toDlqMessage } from '../../src/consumer/dlq.js';
+import { InvalidRecordError } from '../../src/consumer/errors.js';
 import type { EventHandler } from '../../src/consumer/handlers/types.js';
 import { createRecordProcessor } from '../../src/consumer/processor.js';
 import { RetryBackoff } from '../../src/consumer/retry-backoff.js';
@@ -60,6 +61,17 @@ describe('processRecord', () => {
 
     expect(await processRecord(broken)).toBe('dlq');
     expect(dlq.publish).toHaveBeenCalledWith(broken, expect.any(Error));
+  });
+
+  it('sends a record to the DLQ when the handler finds its data invalid', async () => {
+    const { processRecord, dlq } = setup({
+      'trade.executed': async () => {
+        throw new InvalidRecordError('user id is not a UUID');
+      },
+    });
+
+    expect(await processRecord(record('trade.executed', tradeExecutedBytes()))).toBe('dlq');
+    expect(dlq.publish).toHaveBeenCalledWith(expect.anything(), expect.any(InvalidRecordError));
   });
 
   it('throws when PostgreSQL is down, so the record is retried and not skipped', async () => {

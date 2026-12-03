@@ -68,12 +68,12 @@ const expected: Record<string, { inApp: object; push: object }> = {
   'order.partially_filled': {
     inApp: {
       title: 'Order partially filled',
-      body: '4 kWh of 10 kWh filled. 6 kWh still open.',
+      body: '40% filled: 4 kWh of 10 kWh. 6 kWh still open.',
       actionUrl: '/orders/7',
     },
     push: {
       title: 'Order partially filled',
-      body: '4 kWh of 10 kWh filled',
+      body: '40% filled (4 kWh of 10 kWh)',
       url: 'gridx://orders/7',
     },
   },

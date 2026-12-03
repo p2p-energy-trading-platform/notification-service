@@ -1,17 +1,16 @@
 import { randomUUID } from 'node:crypto';
 
 import type { KafkaJS } from '@confluentinc/kafka-javascript';
-import type { TradeExecuted } from '@p2p-energy-trading-platform/typescript-sdk/gen/gridx/trade/v1/trade_events_pb';
+import { OrderUpdateType } from '@p2p-energy-trading-platform/typescript-sdk/gen/gridx/order/v1/order_update_events_pb';
 import postgres from 'postgres';
 import { afterAll, afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
 
 import { buildApp } from '../../src/app.js';
-import type { HandlerRegistry } from '../../src/consumer/handlers/types.js';
 import { createKafkaConsumer } from '../../src/consumer/kafka-consumer.js';
 import type { DbClient } from '../../src/infrastructure/database/client.js';
 import type { Component } from '../../src/roles.js';
 import { testConfig } from '../fixtures/config.js';
-import { orderUpdatedBytes, tradeExecutedBytes } from '../fixtures/events.js';
+import { orderAcceptedBytes, orderUpdatedBytes, tradeExecutedBytes } from '../fixtures/events.js';
 import {
   committedOffset,
   startKafka,
@@ -21,26 +20,6 @@ import {
 } from './support/containers.js';
 
 const log = buildApp({ config: testConfig(), components: [], registerInfrastructure: false }).log;
-
-// Minimal handler: one inbox row per trade, de-duplicated by dedupe_key (real handlers come later).
-const handlers: HandlerRegistry = new Map([
-  [
-    'trade.executed',
-    async (event, { tx }) => {
-      const trade = event.payload as TradeExecuted;
-      const dedupeKey = `trade.sold:${event.eventId}:${trade.sellerUserId}`;
-
-      await tx`
-        INSERT INTO notifications
-          (user_id, type, category, title, body, source_event_id, dedupe_key, occurred_at)
-        VALUES
-          (${trade.sellerUserId}, 'trade.sold', 'trading', 'Trade completed', 'You sold energy',
-           ${event.eventId}, ${dedupeKey}, now())
-        ON CONFLICT (dedupe_key) DO NOTHING
-      `;
-    },
-  ],
-]);
 
 let pg: TestPostgres;
 let kafka: TestKafka;
@@ -71,6 +50,7 @@ async function setup() {
     KAFKA_BROKERS: kafka.brokers.join(','),
     KAFKA_GROUP_ID: `notification-service-${id}`,
     KAFKA_TRADE_EXECUTED_TOPIC: `trade.executed.${id}`,
+    KAFKA_ORDER_ACCEPTED_TOPIC: `order.accepted.${id}`,
     KAFKA_ORDER_STATE_TOPIC: `order.state.${id}`,
     KAFKA_DLQ_TOPIC: `notification.dlq.${id}`,
   });
@@ -78,6 +58,7 @@ async function setup() {
   await kafka.admin.createTopics({
     topics: [
       config.KAFKA_TRADE_EXECUTED_TOPIC,
+      config.KAFKA_ORDER_ACCEPTED_TOPIC,
       config.KAFKA_ORDER_STATE_TOPIC,
       config.KAFKA_DLQ_TOPIC,
     ].map((topic) => ({ topic, numPartitions: 1 })),
@@ -87,7 +68,7 @@ async function setup() {
 }
 
 async function startConsumer(config: ReturnType<typeof testConfig>, db: () => DbClient) {
-  const consumer = createKafkaConsumer({ config, log, db, handlers });
+  const consumer = createKafkaConsumer({ config, log, db });
   running.push(consumer);
   await consumer.start();
 
@@ -112,6 +93,43 @@ const waitUntil = (check: () => Promise<void> | void) =>
   vi.waitFor(check, { timeout: 60_000, interval: 250 });
 
 describe('Kafka consumer (real PostgreSQL and Kafka)', () => {
+  it('creates exactly two inbox rows when the same TradeExecuted is published twice', async () => {
+    const config = await setup();
+    const db = postgres(pg.url, { connection: { search_path: 'notification_data' } });
+
+    await send(config.KAFKA_TRADE_EXECUTED_TOPIC, tradeExecutedBytes());
+    await send(config.KAFKA_TRADE_EXECUTED_TOPIC, tradeExecutedBytes());
+    await startConsumer(config, () => db);
+
+    await waitUntil(async () =>
+      expect(
+        await committedOffset(
+          kafka.admin,
+          config.KAFKA_GROUP_ID,
+          config.KAFKA_TRADE_EXECUTED_TOPIC,
+        ),
+      ).toBe(2),
+    );
+    expect(await notificationCount()).toBe(2);
+
+    await db.end();
+  });
+
+  it('creates order.placed from order.accepted', async () => {
+    const config = await setup();
+    const db = postgres(pg.url, { connection: { search_path: 'notification_data' } });
+
+    await send(config.KAFKA_ORDER_ACCEPTED_TOPIC, orderAcceptedBytes());
+    await startConsumer(config, () => db);
+
+    await waitUntil(async () => {
+      const rows = await pg.sql<{ type: string }[]>`SELECT type FROM notifications`;
+      expect(rows).toEqual([{ type: 'order.placed' }]);
+    });
+
+    await db.end();
+  });
+
   it('creates no duplicate when it crashes after the DB commit but before the offset commit', async () => {
     const config = await setup();
     const realDb = postgres(pg.url, { connection: { search_path: 'notification_data' } });
@@ -142,7 +160,7 @@ describe('Kafka consumer (real PostgreSQL and Kafka)', () => {
     await waitUntil(() => expect(crashed).toBe(true));
     await stopConsumer(first);
 
-    expect(await notificationCount()).toBe(1);
+    expect(await notificationCount()).toBe(2);
     expect(
       await committedOffset(kafka.admin, config.KAFKA_GROUP_ID, config.KAFKA_TRADE_EXECUTED_TOPIC),
     ).toBeLessThan(1);
@@ -159,7 +177,7 @@ describe('Kafka consumer (real PostgreSQL and Kafka)', () => {
       ).toBe(1),
     );
 
-    expect(await notificationCount()).toBe(1);
+    expect(await notificationCount()).toBe(2);
     await realDb.end();
   });
 
@@ -181,7 +199,7 @@ describe('Kafka consumer (real PostgreSQL and Kafka)', () => {
     await startConsumer(config, () => db);
 
     await waitUntil(() => expect(dlqMessages).toHaveLength(1));
-    await waitUntil(async () => expect(await notificationCount()).toBe(1));
+    await waitUntil(async () => expect(await notificationCount()).toBe(2));
 
     const headers = Object.fromEntries(
       Object.entries(dlqMessages[0]!.headers ?? {}).map(([name, value]) => [name, String(value)]),
@@ -216,7 +234,7 @@ describe('Kafka consumer (real PostgreSQL and Kafka)', () => {
 
     databaseUp = true;
 
-    await waitUntil(async () => expect(await notificationCount()).toBe(1));
+    await waitUntil(async () => expect(await notificationCount()).toBe(2));
     await waitUntil(async () =>
       expect(
         await committedOffset(
@@ -234,7 +252,7 @@ describe('Kafka consumer (real PostgreSQL and Kafka)', () => {
     const config = await setup();
     const db = postgres(pg.url, { connection: { search_path: 'notification_data' } });
 
-    await send(config.KAFKA_ORDER_STATE_TOPIC, orderUpdatedBytes());
+    await send(config.KAFKA_ORDER_STATE_TOPIC, orderUpdatedBytes(OrderUpdateType.UPDATED));
     await startConsumer(config, () => db);
 
     await waitUntil(async () =>

@@ -38,6 +38,7 @@ export const envSchema = z.object({
   KAFKA_CLIENT_ID: z.string().min(1).default('notification-service'),
   KAFKA_GROUP_ID: z.string().min(1).default('notification-service'),
   KAFKA_TRADE_EXECUTED_TOPIC: z.string().min(1).default('trade.executed'),
+  KAFKA_ORDER_ACCEPTED_TOPIC: z.string().min(1).default('order.accepted'),
   KAFKA_ORDER_STATE_TOPIC: z.string().min(1).default('order.state'),
   KAFKA_DLQ_TOPIC: z.string().min(1).default('notification.dlq.v1'),
 

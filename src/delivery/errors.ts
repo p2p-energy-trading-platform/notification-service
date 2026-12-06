@@ -4,8 +4,6 @@ export interface DeliveryErrorOptions {
   cause?: unknown;
 }
 
-// Thrown by a channel sender. Permanent errors (e.g. invalid push token) are never retried.
-// Any other error is treated as temporary.
 export class DeliveryError extends Error {
   override name = 'DeliveryError';
   readonly permanent: boolean;

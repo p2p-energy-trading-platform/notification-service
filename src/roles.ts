@@ -34,7 +34,7 @@ export function createRoleComponents(deps: RoleComponentDeps): Component[] {
   }
 
   if (roles.includes('worker')) {
-    components.push(createDeliveryWorker(deps.log));
+    components.push(createDeliveryWorker({ log: deps.log, db: deps.db, senders: [] }));
   }
 
   return components;

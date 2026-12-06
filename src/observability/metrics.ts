@@ -34,3 +34,16 @@ export const eventProcessingRetriesTotal = new Counter({
   labelNames: ['topic'],
   registers: [metricsRegistry],
 });
+
+export const deliveriesTotal = new Counter({
+  name: 'notification_deliveries_total',
+  help: 'Delivery attempts, by channel and result (sent, retried, failed)',
+  labelNames: ['channel', 'result'],
+  registers: [metricsRegistry],
+});
+
+export const deliveriesReapedTotal = new Counter({
+  name: 'notification_deliveries_reaped_total',
+  help: 'Delivery jobs found stuck in processing after their lock expired',
+  registers: [metricsRegistry],
+});

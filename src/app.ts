@@ -49,7 +49,8 @@ export function buildApp(options: BuildAppOptions) {
   app.register(httpRoutes);
 
   const components =
-    options.components ?? createRoleComponents({ config, log: app.log, db: () => app.db });
+    options.components ??
+    createRoleComponents({ config, log: app.log, db: () => app.db, redis: () => app.redis });
 
   app.decorate('components', components);
 

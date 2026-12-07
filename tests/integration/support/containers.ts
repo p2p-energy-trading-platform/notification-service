@@ -4,6 +4,7 @@ import { join } from 'node:path';
 import { KafkaJS } from '@confluentinc/kafka-javascript';
 import { KafkaContainer, type StartedKafkaContainer } from '@testcontainers/kafka';
 import { PostgreSqlContainer, type StartedPostgreSqlContainer } from '@testcontainers/postgresql';
+import { RedisContainer, type StartedRedisContainer } from '@testcontainers/redis';
 import postgres from 'postgres';
 
 const MIGRATIONS_DIR = 'src/infrastructure/database/migrations';
@@ -46,6 +47,17 @@ export async function startPostgres(): Promise<TestPostgres> {
   await migrate(sql);
 
   return { container, url, sql };
+}
+
+export interface TestRedis {
+  container: StartedRedisContainer;
+  url: string;
+}
+
+export async function startRedis(): Promise<TestRedis> {
+  const container = await new RedisContainer('redis:7-alpine').start();
+
+  return { container, url: container.getConnectionUrl() };
 }
 
 export interface TestKafka {

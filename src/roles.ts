@@ -3,8 +3,10 @@ import type { FastifyBaseLogger } from 'fastify';
 import type { ServiceRole } from './config/schema.js';
 import type { AppConfig } from './config/types.js';
 import type { DbClient } from './infrastructure/database/client.js';
+import type { RedisClient } from './infrastructure/redis/client.js';
 import { createKafkaConsumer } from './consumer/kafka-consumer.js';
 import { createDeliveryWorker } from './delivery/worker.js';
+import { createGrpcServer } from './transport/grpc/server.js';
 
 export interface Component {
   readonly role: ServiceRole;
@@ -17,12 +19,12 @@ export interface Component {
   };
 }
 
-// Builds the background components for the enabled roles.
-// The 'api' role has no component: it controls which HTTP/gRPC routes are registered.
+// Builds the components for the enabled roles. The 'api' role runs the gRPC server.
 export interface RoleComponentDeps {
   config: AppConfig;
   log: FastifyBaseLogger;
   db: () => DbClient;
+  redis: () => RedisClient;
 }
 
 export function createRoleComponents(deps: RoleComponentDeps): Component[] {
@@ -35,6 +37,18 @@ export function createRoleComponents(deps: RoleComponentDeps): Component[] {
 
   if (roles.includes('worker')) {
     components.push(createDeliveryWorker({ log: deps.log, db: deps.db, senders: [] }));
+  }
+
+  if (roles.includes('api')) {
+    components.push(
+      createGrpcServer({
+        host: deps.config.GRPC_HOST,
+        port: deps.config.GRPC_PORT,
+        log: deps.log,
+        db: deps.db,
+        redis: deps.redis,
+      }),
+    );
   }
 
   return components;

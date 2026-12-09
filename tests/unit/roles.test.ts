@@ -44,19 +44,23 @@ function depsFor(roles: string) {
     db: () => {
       throw new Error('not used');
     },
+    redis: () => {
+      throw new Error('not used');
+    },
   };
 }
 
 describe('createRoleComponents', () => {
-  it('creates a consumer and a worker for all roles', () => {
+  it('creates a consumer, a worker and the gRPC server for all roles', () => {
     expect(rolesOf(createRoleComponents(depsFor('api,consumer,worker')))).toEqual([
       'consumer',
       'worker',
+      'api',
     ]);
   });
 
-  it('creates nothing for the api role alone', () => {
-    expect(createRoleComponents(depsFor('api'))).toEqual([]);
+  it('creates only the gRPC server for the api role', () => {
+    expect(rolesOf(createRoleComponents(depsFor('api')))).toEqual(['api']);
   });
 
   it('creates only the worker for the worker role', () => {

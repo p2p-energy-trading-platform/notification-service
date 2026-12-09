@@ -37,6 +37,8 @@ describe('parseConfig', () => {
       KAFKA_DLQ_TOPIC: 'notification.dlq.v1',
       HTTP_HOST: '0.0.0.0',
       HTTP_PORT: 3000,
+      GRPC_HOST: '0.0.0.0',
+      GRPC_PORT: 50051,
       SHUTDOWN_TIMEOUT_MS: 8000,
       LOG_LEVEL: 'info',
     });

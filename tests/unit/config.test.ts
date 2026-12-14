@@ -34,6 +34,7 @@ describe('parseConfig', () => {
       KAFKA_TRADE_EXECUTED_TOPIC: 'trade.executed',
       KAFKA_ORDER_ACCEPTED_TOPIC: 'order.accepted',
       KAFKA_ORDER_STATE_TOPIC: 'order.state',
+      KAFKA_USER_EVENTS_TOPIC: 'realtime.user-events.v1',
       KAFKA_DLQ_TOPIC: 'notification.dlq.v1',
       HTTP_HOST: '0.0.0.0',
       HTTP_PORT: 3000,

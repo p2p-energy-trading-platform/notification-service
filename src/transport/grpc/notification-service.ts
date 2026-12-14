@@ -1,22 +1,24 @@
-import type { JsonObject, MessageInitShape } from '@bufbuild/protobuf';
-import { timestampDate, timestampFromDate } from '@bufbuild/protobuf/wkt';
+import { timestampDate } from '@bufbuild/protobuf/wkt';
 import { Code, ConnectError, type ServiceImpl } from '@connectrpc/connect';
 import {
-  type NotificationSchema,
   NotificationService,
+  type RealtimeUserEvent,
 } from '@p2p-energy-trading-platform/typescript-sdk/gen/gridx/notification/v1/notification_pb';
+import type { FastifyBaseLogger } from 'fastify';
 import { z } from 'zod';
 
 import type { DbClient } from '../../infrastructure/database/client.js';
 import { decodeCursor, encodeCursor } from '../../features/inbox/cursor.js';
 import {
   archiveNotification,
-  type InboxNotification,
   listNotifications,
   markAllAsRead,
   markAsRead,
 } from '../../features/inbox/inbox.js';
+import { toProto } from '../../features/inbox/proto.js';
 import type { UnreadCounter } from '../../features/inbox/unread-count.js';
+import { notificationAllRead, notificationRead } from '../../realtime/events.js';
+import type { RealtimePublisher } from '../../realtime/publisher.js';
 import { callerUserId } from './caller.js';
 
 export const DEFAULT_PAGE_SIZE = 20;
@@ -26,6 +28,8 @@ export const MAX_MARK_AS_READ_IDS = 100;
 export interface NotificationServiceDeps {
   db: () => DbClient;
   unreadCounter: UnreadCounter;
+  publisher: RealtimePublisher;
+  log: FastifyBaseLogger;
 }
 
 const uuidSchema = z.uuid();
@@ -50,25 +54,20 @@ function notificationIds(ids: string[]): string[] {
   return [...new Set(ids)];
 }
 
-function toProto(notification: InboxNotification): MessageInitShape<typeof NotificationSchema> {
-  return {
-    id: notification.id,
-    type: notification.type,
-    category: notification.category,
-    title: notification.title,
-    body: notification.body,
-    actionUrl: notification.actionUrl ?? '',
-    data: notification.data as JsonObject,
-    occurredAt: timestampFromDate(notification.occurredAt),
-    readAt: notification.readAt ? timestampFromDate(notification.readAt) : undefined,
-  };
-}
-
 // Inbox RPCs. user_id always comes from the gateway, never from the request.
 export function createNotificationService(
   deps: NotificationServiceDeps,
 ): Partial<ServiceImpl<typeof NotificationService>> {
-  const { db, unreadCounter } = deps;
+  const { db, unreadCounter, publisher, log } = deps;
+
+  // Not awaited: the items are already read, so a Kafka problem must not slow or fail the call.
+  function publish(event: RealtimeUserEvent): void {
+    publisher
+      .publish(event)
+      .catch((error: unknown) =>
+        log.error({ err: error, type: event.type }, 'Could not publish realtime event'),
+      );
+  }
 
   return {
     async listNotifications(request, context) {
@@ -95,9 +94,14 @@ export function createNotificationService(
       const userId = callerUserId(context);
       const ids = notificationIds(request.notificationIds);
 
-      await markAsRead(db(), userId, ids);
+      const changed = await markAsRead(db(), userId, ids);
+      const unreadCount = await unreadCounter.refresh(userId);
 
-      return { unreadCount: await unreadCounter.refresh(userId) };
+      if (changed.length > 0) {
+        publish(notificationRead(userId, changed, unreadCount));
+      }
+
+      return { unreadCount };
     },
 
     async markAllAsRead(request, context) {
@@ -107,9 +111,14 @@ export function createNotificationService(
         throw invalidArgument('up_to is required');
       }
 
-      await markAllAsRead(db(), userId, timestampDate(request.upTo));
+      const changed = await markAllAsRead(db(), userId, timestampDate(request.upTo));
+      const unreadCount = await unreadCounter.refresh(userId);
 
-      return { unreadCount: await unreadCounter.refresh(userId) };
+      if (changed > 0) {
+        publish(notificationAllRead(userId, unreadCount));
+      }
+
+      return { unreadCount };
     },
 
     async archiveNotification(request, context) {

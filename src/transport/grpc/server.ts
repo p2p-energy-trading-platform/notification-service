@@ -10,6 +10,7 @@ import { InvalidCursorError, NotificationNotFoundError } from '../../features/in
 import { createUnreadCounter } from '../../features/inbox/unread-count.js';
 import type { DbClient } from '../../infrastructure/database/client.js';
 import type { RedisClient } from '../../infrastructure/redis/client.js';
+import type { RealtimePublisher } from '../../realtime/publisher.js';
 import type { Component } from '../../roles.js';
 import { createNotificationService } from './notification-service.js';
 
@@ -19,6 +20,7 @@ export interface GrpcServerOptions {
   log: FastifyBaseLogger;
   db: () => DbClient;
   redis: () => RedisClient;
+  publisher: RealtimePublisher;
 }
 
 export interface GrpcServer extends Component {
@@ -61,7 +63,12 @@ export function createGrpcServer(options: GrpcServerOptions): GrpcServer {
     routes: (router) =>
       router.service(
         NotificationService,
-        createNotificationService({ db: options.db, unreadCounter }),
+        createNotificationService({
+          db: options.db,
+          unreadCounter,
+          publisher: options.publisher,
+          log,
+        }),
       ),
   });
 

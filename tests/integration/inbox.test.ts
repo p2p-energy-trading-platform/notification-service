@@ -33,6 +33,7 @@ async function startServer(redisClient: RedisClient): Promise<GrpcServer> {
     log,
     db: () => pg.sql,
     redis: () => redisClient,
+    publisher: { publish: async () => undefined },
   });
   await grpc.start();
   return grpc;

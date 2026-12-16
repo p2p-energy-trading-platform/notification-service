@@ -40,6 +40,7 @@ export const envSchema = z.object({
   KAFKA_TRADE_EXECUTED_TOPIC: z.string().min(1).default('trade.executed'),
   KAFKA_ORDER_ACCEPTED_TOPIC: z.string().min(1).default('order.accepted'),
   KAFKA_ORDER_STATE_TOPIC: z.string().min(1).default('order.state'),
+  KAFKA_USER_EVENTS_TOPIC: z.string().min(1).default('realtime.user-events.v1'),
   KAFKA_DLQ_TOPIC: z.string().min(1).default('notification.dlq.v1'),
 
   HTTP_HOST: z.string().default('0.0.0.0'),

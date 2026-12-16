@@ -47,3 +47,10 @@ export const deliveriesReapedTotal = new Counter({
   help: 'Delivery jobs found stuck in processing after their lock expired',
   registers: [metricsRegistry],
 });
+
+export const realtimeEventsTotal = new Counter({
+  name: 'notification_realtime_events_total',
+  help: 'Realtime user events sent to Kafka, by type and result (published, failed)',
+  labelNames: ['type', 'result'],
+  registers: [metricsRegistry],
+});

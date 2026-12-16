@@ -5,7 +5,10 @@ import type { AppConfig } from './config/types.js';
 import type { DbClient } from './infrastructure/database/client.js';
 import type { RedisClient } from './infrastructure/redis/client.js';
 import { createKafkaConsumer } from './consumer/kafka-consumer.js';
+import { createInAppSender } from './delivery/channels/in-app.js';
 import { createDeliveryWorker } from './delivery/worker.js';
+import { createUnreadCounter } from './features/inbox/unread-count.js';
+import { createRealtimePublisher, withPublisher } from './realtime/publisher.js';
 import { createGrpcServer } from './transport/grpc/server.js';
 
 export interface Component {
@@ -36,19 +39,33 @@ export function createRoleComponents(deps: RoleComponentDeps): Component[] {
   }
 
   if (roles.includes('worker')) {
-    components.push(createDeliveryWorker({ log: deps.log, db: deps.db, senders: [] }));
+    const publisher = createRealtimePublisher(deps);
+    const inApp = createInAppSender({
+      db: deps.db,
+      unreadCounter: createUnreadCounter(deps),
+      publisher,
+    });
+
+    components.push(
+      withPublisher(
+        createDeliveryWorker({ log: deps.log, db: deps.db, senders: [inApp] }),
+        publisher,
+      ),
+    );
   }
 
   if (roles.includes('api')) {
-    components.push(
-      createGrpcServer({
-        host: deps.config.GRPC_HOST,
-        port: deps.config.GRPC_PORT,
-        log: deps.log,
-        db: deps.db,
-        redis: deps.redis,
-      }),
-    );
+    const publisher = createRealtimePublisher(deps);
+    const server = createGrpcServer({
+      host: deps.config.GRPC_HOST,
+      port: deps.config.GRPC_PORT,
+      log: deps.log,
+      db: deps.db,
+      redis: deps.redis,
+      publisher,
+    });
+
+    components.push(withPublisher(server, publisher));
   }
 
   return components;

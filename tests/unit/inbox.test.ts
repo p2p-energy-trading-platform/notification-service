@@ -69,7 +69,12 @@ describe('notification service request checks', () => {
     createRouterTransport((router) =>
       router.service(
         NotificationService,
-        createNotificationService({ db: noDatabase, unreadCounter }),
+        createNotificationService({
+          db: noDatabase,
+          unreadCounter,
+          publisher: { publish: async () => undefined },
+          log,
+        }),
       ),
     ),
   );

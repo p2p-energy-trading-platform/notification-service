@@ -59,6 +59,25 @@ export async function listNotifications(
     : { notifications };
 }
 
+export async function getNotification(
+  sql: DbClient,
+  userId: string,
+  id: string,
+): Promise<InboxNotification | undefined> {
+  const [notification] = await sql<InboxNotification[]>`
+    SELECT id, type, category, title, body, data,
+           action_url AS "actionUrl",
+           occurred_at AS "occurredAt",
+           read_at AS "readAt"
+    FROM notifications
+    WHERE id = ${id}
+      AND user_id = ${userId}
+      AND archived_at IS NULL
+  `;
+
+  return notification;
+}
+
 export async function countUnread(sql: DbClient, userId: string): Promise<number> {
   const [row] = await sql<{ count: number }[]>`
     SELECT count(*)::int AS count
@@ -72,12 +91,13 @@ export async function countUnread(sql: DbClient, userId: string): Promise<number
 }
 
 // All or nothing: if any id is not the user's, nothing is changed.
-export async function markAsRead(sql: DbClient, userId: string, ids: string[]): Promise<void> {
+// Returns the ids that were unread before.
+export async function markAsRead(sql: DbClient, userId: string, ids: string[]): Promise<string[]> {
   if (ids.length === 0) {
-    return;
+    return [];
   }
 
-  await sql.begin(async (tx) => {
+  return sql.begin(async (tx) => {
     const [owned] = await tx<{ count: number }[]>`
       SELECT count(*)::int AS count
       FROM notifications
@@ -89,19 +109,23 @@ export async function markAsRead(sql: DbClient, userId: string, ids: string[]): 
       throw new NotificationNotFoundError();
     }
 
-    await tx`
+    const changed = await tx<{ id: string }[]>`
       UPDATE notifications
       SET read_at = now()
       WHERE user_id = ${userId}
         AND id IN ${tx(ids)}
         AND read_at IS NULL
+      RETURNING id
     `;
+
+    return changed.map((row) => row.id);
   });
 }
 
 // Only items up to upTo, so ones that arrived after the user looked stay unread.
-export async function markAllAsRead(sql: DbClient, userId: string, upTo: Date): Promise<void> {
-  await sql`
+// Returns how many were marked.
+export async function markAllAsRead(sql: DbClient, userId: string, upTo: Date): Promise<number> {
+  const result = await sql`
     UPDATE notifications
     SET read_at = now()
     WHERE user_id = ${userId}
@@ -109,6 +133,8 @@ export async function markAllAsRead(sql: DbClient, userId: string, upTo: Date): 
       AND archived_at IS NULL
       AND occurred_at <= ${upTo}
   `;
+
+  return result.count;
 }
 
 // Hides the item. The row is kept.

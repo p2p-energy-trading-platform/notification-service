@@ -15,6 +15,14 @@ export interface PushContent {
   url?: string;
 }
 
+export interface EmailContent {
+  subject: string;
+  heading: string;
+  body: string;
+  details: { label: string; value: string }[];
+  button: { label: string; path: string }; // a page of the web app, "/history/trades"
+}
+
 export interface PushOptions<Data> {
   ttlSeconds: number;
   channelId: string;
@@ -30,6 +38,7 @@ export interface NotificationTypeDefinition<Schema extends z.ZodType = z.ZodType
   inApp: (data: z.infer<Schema>, format: Formatter) => InAppContent;
   push: (data: z.infer<Schema>, format: Formatter) => PushContent;
   pushOptions: PushOptions<z.infer<Schema>>;
+  email: (data: z.infer<Schema>, format: Formatter) => EmailContent;
 }
 
 export function defineNotificationType<Schema extends z.ZodType>(
@@ -38,10 +47,14 @@ export function defineNotificationType<Schema extends z.ZodType>(
   return definition;
 }
 
+export function isAllowedWebPath(path: string): boolean {
+  return path.startsWith('/') && !path.startsWith('//') && !path.includes('\\');
+}
+
 export function isAllowedActionUrl(url: string): boolean {
   if (url.startsWith('gridx://')) {
     return url.length > 'gridx://'.length;
   }
 
-  return url.startsWith('/') && !url.startsWith('//') && !url.includes('\\');
+  return isAllowedWebPath(url);
 }

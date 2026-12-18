@@ -1,11 +1,9 @@
 import { describe, expect, it } from 'vitest';
 
 import { ConfigError, parseConfig } from '../../src/config/parse.js';
+import { testEnv } from '../fixtures/config.js';
 
-const requiredEnv = {
-  DATABASE_URL: 'postgres://test:test@localhost:5432/test',
-  REDIS_URL: 'redis://localhost:6379',
-};
+const { NODE_ENV: _nodeEnv, LOG_LEVEL: _logLevel, ...requiredEnv } = testEnv;
 
 function problemsFor(env: Record<string, string | undefined>): string[] {
   try {
@@ -40,6 +38,14 @@ describe('parseConfig', () => {
       HTTP_PORT: 3000,
       GRPC_HOST: '0.0.0.0',
       GRPC_PORT: 50051,
+      AUTH_SERVICE_GRPC_URL: 'http://localhost:50051',
+      MAILTRAP_API_KEY: 'test-key',
+      MAILTRAP_FROM_EMAIL: 'noreply@gridx.example',
+      MAILTRAP_FROM_NAME: 'GridX',
+      MAILTRAP_SANDBOX: true,
+      MAILTRAP_INBOX_ID: 1,
+      FRONTEND_BASE_URL: 'https://app.gridx.example',
+      COMPANY_ADDRESS: '1 Test Street, Test City',
       SHUTDOWN_TIMEOUT_MS: 8000,
       LOG_LEVEL: 'info',
     });
@@ -77,7 +83,7 @@ describe('parseConfig', () => {
     expect(() => parseConfig({ ...requiredEnv, LOG_LEVEL: 'loud' })).toThrow(/LOG_LEVEL: /);
   });
 
-  it('requires DATABASE_URL and REDIS_URL', () => {
+  it('names every missing required variable', () => {
     let problems: string[] = [];
 
     try {
@@ -88,6 +94,37 @@ describe('parseConfig', () => {
       }
     }
 
-    expect(problems.map((p) => p.split(':')[0]).toSorted()).toEqual(['DATABASE_URL', 'REDIS_URL']);
+    expect(problems.map((p) => p.split(':')[0]).toSorted()).toEqual([
+      'AUTH_SERVICE_GRPC_URL',
+      'COMPANY_ADDRESS',
+      'DATABASE_URL',
+      'FRONTEND_BASE_URL',
+      'MAILTRAP_API_KEY',
+      'MAILTRAP_FROM_EMAIL',
+      'REDIS_URL',
+    ]);
+  });
+
+  it.each([undefined, ''])('requires an inbox ID in sandbox mode (%j)', (inboxId) => {
+    expect(problemsFor({ MAILTRAP_INBOX_ID: inboxId })).toEqual([
+      'MAILTRAP_INBOX_ID: required when MAILTRAP_SANDBOX is true',
+    ]);
+  });
+
+  it('needs no inbox ID when the sandbox is off', () => {
+    const config = parseConfig({
+      ...requiredEnv,
+      MAILTRAP_SANDBOX: 'false',
+      MAILTRAP_INBOX_ID: '',
+    });
+
+    expect(config.MAILTRAP_SANDBOX).toBe(false);
+    expect(config.MAILTRAP_INBOX_ID).toBeUndefined();
+  });
+
+  it('rejects an auth URL without http', () => {
+    expect(problemsFor({ AUTH_SERVICE_GRPC_URL: 'auth-service:50051' })[0]).toMatch(
+      /^AUTH_SERVICE_GRPC_URL: /,
+    );
   });
 });

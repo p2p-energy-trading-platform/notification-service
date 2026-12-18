@@ -1,14 +1,11 @@
 import { describe, expect, it } from 'vitest';
 
 import { buildApp } from '../../src/app.js';
-import { testConfig } from '../fixtures/config.js';
+import { testConfig, testEnv } from '../fixtures/config.js';
 import { ConfigError, parseConfig } from '../../src/config/parse.js';
 import { type Component, createRoleComponents } from '../../src/roles.js';
 
-const requiredEnv = {
-  DATABASE_URL: 'postgres://test:test@localhost:5432/test',
-  REDIS_URL: 'redis://localhost:6379',
-};
+const requiredEnv = testEnv;
 
 const silentLog = buildApp({
   config: testConfig(),

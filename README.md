@@ -219,7 +219,25 @@ Check formatting without changing files:
 npm run format:check
 ```
 
-## 10. Commit messages
+## 10. Email templates
+
+Preview every email in the browser with sample data:
+
+```bash
+npm run email:preview   # http://localhost:3002
+```
+
+- The text of each email is the `email` field in `src/templates/types/`.
+- The shared layout is in `src/templates/email/`.
+- Each file in `emails/` is one page in the preview.
+
+After a change you meant to make, update the snapshots and check the diff:
+
+```bash
+npx vitest run tests/unit/email-templates.test.ts -u
+```
+
+## 11. Commit messages
 
 Commit messages are checked by commitlint (Husky `commit-msg` hook). Use Conventional Commits:
 

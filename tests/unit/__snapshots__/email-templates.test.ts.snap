@@ -1,0 +1,320 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`email templates > order.cancelled matches its snapshot > html 1`] = `
+"<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd"><html dir="ltr" lang="en"><head><meta content="text/html; charset=UTF-8" http-equiv="Content-Type"/><meta name="x-apple-disable-message-reformatting"/><meta name="color-scheme" content="light dark"/><meta name="supported-color-schemes" content="light dark"/><title>Your order was cancelled. 4 kWh of 10 kWh was not filled.</title><style>
+  :root { color-scheme: light dark; supported-color-schemes: light dark; }
+  @media (prefers-color-scheme: dark) {
+    .gx-page { background-color: #0c1424 !important; }
+    .gx-card { background-color: #152035 !important; border-color: #22324d !important; border-top-color: #0ea592 !important; }
+    .gx-well { background-color: #1c2e48 !important; border-color: #22324d !important; }
+    .gx-logo { background-color: #0ea592 !important; }
+    .gx-text-primary { color: #e2eaf4 !important; }
+    .gx-text-secondary { color: #a8bdd4 !important; }
+    .gx-text-tertiary { color: #7a90a8 !important; }
+  }
+  @media only screen and (max-width: 600px) {
+    .gx-card-body { padding: 28px 20px !important; }
+  }
+</style></head><body class="gx-page" dir="ltr" lang="en" style="background-color:#f6f8fb;margin:0"><!--$--><!--html--><!--head--><!--body--><table border="0" width="100%" cellPadding="0" cellSpacing="0" role="presentation" align="center"><tbody><tr><td dir="ltr" lang="en" style="margin:0;background-color:#f6f8fb;font-family:Inter, -apple-system, BlinkMacSystemFont, &#x27;Segoe UI&#x27;, Roboto, Helvetica, Arial, sans-serif"><div style="display:none;overflow:hidden;line-height:1px;opacity:0;max-height:0;max-width:0" data-skip-in-text="true">Your order was cancelled. 4 kWh of 10 kWh was not filled.<div> ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿</div></div><table align="center" width="100%" border="0" cellPadding="0" cellSpacing="0" role="presentation" class="gx-page" style="background-color:#f6f8fb"><tbody><tr><td><table align="center" width="100%" border="0" cellPadding="0" cellSpacing="0" role="presentation" style="max-width:560px"><tbody><tr style="width:100%"><td style="padding:40px 16px"><table align="center" width="100%" border="0" cellPadding="0" cellSpacing="0" role="presentation"><tbody><tr><td style="padding:0 4px 24px"><table align="left" width="100%" border="0" cellPadding="0" cellSpacing="0" role="presentation" style="width:auto"><tbody style="width:100%"><tr style="width:100%"><td class="gx-logo" align="center" data-skip-in-text="true" data-id="__react-email-column" style="width:32px;height:32px;background-color:#0d1b36;border-radius:8px;color:#ffffff;font-size:16px;line-height:32px">⚡︎</td><td class="gx-text-primary" data-id="__react-email-column" style="padding-left:10px;font-size:18px;font-weight:700;color:#0d1b36">GridX</td></tr></tbody></table></td></tr></tbody></table><table align="center" width="100%" border="0" cellPadding="0" cellSpacing="0" role="presentation" class="gx-card" style="background-color:#ffffff;border:1px solid #e3e8f0;border-top:4px solid #0ea592;border-radius:12px"><tbody><tr><td><table align="center" width="100%" border="0" cellPadding="0" cellSpacing="0" role="presentation"><tbody style="width:100%"><tr style="width:100%"><td class="gx-card-body" data-id="__react-email-column" style="padding:36px 40px"><h1 class="gx-text-primary" style="margin:0 0 16px;font-size:24px;line-height:32px;font-weight:700;color:#0d1b36">Order cancelled</h1><p class="gx-text-secondary" style="font-size:15px;line-height:24px;margin:0 0 20px;color:#3d4f6e;margin-top:0;margin-right:0;margin-bottom:20px;margin-left:0">Your order was cancelled. 4 kWh of 10 kWh was not filled.</p><table align="center" width="100%" border="0" cellPadding="0" cellSpacing="0" role="presentation" class="gx-well" style="margin:0 0 24px;background-color:#eef2f8;border:1px solid #e3e8f0;border-radius:8px"><tbody><tr><td style="padding:10px 16px"><table align="center" width="100%" border="0" cellPadding="0" cellSpacing="0" role="presentation"><tbody style="width:100%"><tr style="width:100%"><td class="gx-text-tertiary" data-id="__react-email-column" style="padding:6px 0;font-size:14px;line-height:20px;width:35%;color:#6b7a99">Filled</td><td class="gx-text-primary" align="right" data-id="__react-email-column" style="padding:6px 0;font-size:14px;line-height:20px;font-weight:600;color:#0d1b36;word-break:break-word">6 kWh</td></tr></tbody></table><table align="center" width="100%" border="0" cellPadding="0" cellSpacing="0" role="presentation"><tbody style="width:100%"><tr style="width:100%"><td class="gx-text-tertiary" data-id="__react-email-column" style="padding:6px 0;font-size:14px;line-height:20px;width:35%;color:#6b7a99">Not filled</td><td class="gx-text-primary" align="right" data-id="__react-email-column" style="padding:6px 0;font-size:14px;line-height:20px;font-weight:600;color:#0d1b36;word-break:break-word">4 kWh</td></tr></tbody></table><table align="center" width="100%" border="0" cellPadding="0" cellSpacing="0" role="presentation"><tbody style="width:100%"><tr style="width:100%"><td class="gx-text-tertiary" data-id="__react-email-column" style="padding:6px 0;font-size:14px;line-height:20px;width:35%;color:#6b7a99">Order ID</td><td class="gx-text-primary" align="right" data-id="__react-email-column" style="padding:6px 0;font-size:14px;line-height:20px;font-weight:600;color:#0d1b36;word-break:break-word">7</td></tr></tbody></table></td></tr></tbody></table><a href="https://app.gridx.example/history/orders" style="line-height:20px;text-decoration:none;display:inline-block;max-width:100%;mso-padding-alt:0px;padding:13px 28px;background-color:#0ea592;border-radius:8px;color:#ffffff;font-size:15px;font-weight:600;padding-top:13px;padding-right:28px;padding-bottom:13px;padding-left:28px" target="_blank"><span><!--[if mso]><i style="mso-font-width:466.6666666666667%;mso-text-raise:19.5px" hidden>&#8202;&#8202;&#8202;</i><![endif]--></span><span style="max-width:100%;display:inline-block;line-height:120%;mso-padding-alt:0px;mso-text-raise:9.75px">View your orders</span><span><!--[if mso]><i style="mso-font-width:466.6666666666667%" hidden>&#8202;&#8202;&#8202;&#8203;</i><![endif]--></span></a></td></tr></tbody></table></td></tr></tbody></table><table align="center" width="100%" border="0" cellPadding="0" cellSpacing="0" role="presentation" style="text-align:center"><tbody><tr><td style="padding:28px 16px 0"><p class="gx-text-tertiary" style="font-size:12px;line-height:18px;margin:0 0 8px;color:#6b7a99;margin-top:0;margin-right:0;margin-bottom:8px;margin-left:0">You get this email because email notifications are on for your GridX account.</p><p style="font-size:12px;line-height:18px;margin:0 0 8px;color:#6b7a99;margin-top:0;margin-right:0;margin-bottom:8px;margin-left:0"><a href="https://app.gridx.example/notifications" style="color:#0ea592;text-decoration-line:none;text-decoration:underline" target="_blank">Manage notifications</a></p><p class="gx-text-tertiary" style="font-size:12px;line-height:18px;margin:0;color:#6b7a99;margin-top:0;margin-bottom:0;margin-left:0;margin-right:0">GridX, <!-- -->1 Test Street, Test City</p></td></tr></tbody></table></td></tr></tbody></table></td></tr></tbody></table></td></tr></tbody></table><!--/$--></body></html>"
+`;
+
+exports[`email templates > order.cancelled matches its snapshot > text 1`] = `
+"Subject: Your GridX order was cancelled
+
+GridX
+
+
+ORDER CANCELLED
+
+Your order was cancelled. 4 kWh of 10 kWh was not filled.
+
+Filled
+6 kWh
+
+Not filled
+4 kWh
+
+Order ID
+7
+
+View your orders https://app.gridx.example/history/orders
+
+You get this email because email notifications are on for your GridX account.
+
+Manage notifications https://app.gridx.example/notifications
+
+GridX, 1 Test Street, Test City"
+`;
+
+exports[`email templates > order.expired matches its snapshot > html 1`] = `
+"<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd"><html dir="ltr" lang="en"><head><meta content="text/html; charset=UTF-8" http-equiv="Content-Type"/><meta name="x-apple-disable-message-reformatting"/><meta name="color-scheme" content="light dark"/><meta name="supported-color-schemes" content="light dark"/><title>Your order expired. 2.5 kWh of 10 kWh was not filled.</title><style>
+  :root { color-scheme: light dark; supported-color-schemes: light dark; }
+  @media (prefers-color-scheme: dark) {
+    .gx-page { background-color: #0c1424 !important; }
+    .gx-card { background-color: #152035 !important; border-color: #22324d !important; border-top-color: #0ea592 !important; }
+    .gx-well { background-color: #1c2e48 !important; border-color: #22324d !important; }
+    .gx-logo { background-color: #0ea592 !important; }
+    .gx-text-primary { color: #e2eaf4 !important; }
+    .gx-text-secondary { color: #a8bdd4 !important; }
+    .gx-text-tertiary { color: #7a90a8 !important; }
+  }
+  @media only screen and (max-width: 600px) {
+    .gx-card-body { padding: 28px 20px !important; }
+  }
+</style></head><body class="gx-page" dir="ltr" lang="en" style="background-color:#f6f8fb;margin:0"><!--$--><!--html--><!--head--><!--body--><table border="0" width="100%" cellPadding="0" cellSpacing="0" role="presentation" align="center"><tbody><tr><td dir="ltr" lang="en" style="margin:0;background-color:#f6f8fb;font-family:Inter, -apple-system, BlinkMacSystemFont, &#x27;Segoe UI&#x27;, Roboto, Helvetica, Arial, sans-serif"><div style="display:none;overflow:hidden;line-height:1px;opacity:0;max-height:0;max-width:0" data-skip-in-text="true">Your order expired. 2.5 kWh of 10 kWh was not filled.<div> ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿</div></div><table align="center" width="100%" border="0" cellPadding="0" cellSpacing="0" role="presentation" class="gx-page" style="background-color:#f6f8fb"><tbody><tr><td><table align="center" width="100%" border="0" cellPadding="0" cellSpacing="0" role="presentation" style="max-width:560px"><tbody><tr style="width:100%"><td style="padding:40px 16px"><table align="center" width="100%" border="0" cellPadding="0" cellSpacing="0" role="presentation"><tbody><tr><td style="padding:0 4px 24px"><table align="left" width="100%" border="0" cellPadding="0" cellSpacing="0" role="presentation" style="width:auto"><tbody style="width:100%"><tr style="width:100%"><td class="gx-logo" align="center" data-skip-in-text="true" data-id="__react-email-column" style="width:32px;height:32px;background-color:#0d1b36;border-radius:8px;color:#ffffff;font-size:16px;line-height:32px">⚡︎</td><td class="gx-text-primary" data-id="__react-email-column" style="padding-left:10px;font-size:18px;font-weight:700;color:#0d1b36">GridX</td></tr></tbody></table></td></tr></tbody></table><table align="center" width="100%" border="0" cellPadding="0" cellSpacing="0" role="presentation" class="gx-card" style="background-color:#ffffff;border:1px solid #e3e8f0;border-top:4px solid #0ea592;border-radius:12px"><tbody><tr><td><table align="center" width="100%" border="0" cellPadding="0" cellSpacing="0" role="presentation"><tbody style="width:100%"><tr style="width:100%"><td class="gx-card-body" data-id="__react-email-column" style="padding:36px 40px"><h1 class="gx-text-primary" style="margin:0 0 16px;font-size:24px;line-height:32px;font-weight:700;color:#0d1b36">Order expired</h1><p class="gx-text-secondary" style="font-size:15px;line-height:24px;margin:0 0 20px;color:#3d4f6e;margin-top:0;margin-right:0;margin-bottom:20px;margin-left:0">Your order expired. 2.5 kWh of 10 kWh was not filled.</p><table align="center" width="100%" border="0" cellPadding="0" cellSpacing="0" role="presentation" class="gx-well" style="margin:0 0 24px;background-color:#eef2f8;border:1px solid #e3e8f0;border-radius:8px"><tbody><tr><td style="padding:10px 16px"><table align="center" width="100%" border="0" cellPadding="0" cellSpacing="0" role="presentation"><tbody style="width:100%"><tr style="width:100%"><td class="gx-text-tertiary" data-id="__react-email-column" style="padding:6px 0;font-size:14px;line-height:20px;width:35%;color:#6b7a99">Filled</td><td class="gx-text-primary" align="right" data-id="__react-email-column" style="padding:6px 0;font-size:14px;line-height:20px;font-weight:600;color:#0d1b36;word-break:break-word">7.5 kWh</td></tr></tbody></table><table align="center" width="100%" border="0" cellPadding="0" cellSpacing="0" role="presentation"><tbody style="width:100%"><tr style="width:100%"><td class="gx-text-tertiary" data-id="__react-email-column" style="padding:6px 0;font-size:14px;line-height:20px;width:35%;color:#6b7a99">Not filled</td><td class="gx-text-primary" align="right" data-id="__react-email-column" style="padding:6px 0;font-size:14px;line-height:20px;font-weight:600;color:#0d1b36;word-break:break-word">2.5 kWh</td></tr></tbody></table><table align="center" width="100%" border="0" cellPadding="0" cellSpacing="0" role="presentation"><tbody style="width:100%"><tr style="width:100%"><td class="gx-text-tertiary" data-id="__react-email-column" style="padding:6px 0;font-size:14px;line-height:20px;width:35%;color:#6b7a99">Order ID</td><td class="gx-text-primary" align="right" data-id="__react-email-column" style="padding:6px 0;font-size:14px;line-height:20px;font-weight:600;color:#0d1b36;word-break:break-word">7</td></tr></tbody></table></td></tr></tbody></table><a href="https://app.gridx.example/history/orders" style="line-height:20px;text-decoration:none;display:inline-block;max-width:100%;mso-padding-alt:0px;padding:13px 28px;background-color:#0ea592;border-radius:8px;color:#ffffff;font-size:15px;font-weight:600;padding-top:13px;padding-right:28px;padding-bottom:13px;padding-left:28px" target="_blank"><span><!--[if mso]><i style="mso-font-width:466.6666666666667%;mso-text-raise:19.5px" hidden>&#8202;&#8202;&#8202;</i><![endif]--></span><span style="max-width:100%;display:inline-block;line-height:120%;mso-padding-alt:0px;mso-text-raise:9.75px">View your orders</span><span><!--[if mso]><i style="mso-font-width:466.6666666666667%" hidden>&#8202;&#8202;&#8202;&#8203;</i><![endif]--></span></a></td></tr></tbody></table></td></tr></tbody></table><table align="center" width="100%" border="0" cellPadding="0" cellSpacing="0" role="presentation" style="text-align:center"><tbody><tr><td style="padding:28px 16px 0"><p class="gx-text-tertiary" style="font-size:12px;line-height:18px;margin:0 0 8px;color:#6b7a99;margin-top:0;margin-right:0;margin-bottom:8px;margin-left:0">You get this email because email notifications are on for your GridX account.</p><p style="font-size:12px;line-height:18px;margin:0 0 8px;color:#6b7a99;margin-top:0;margin-right:0;margin-bottom:8px;margin-left:0"><a href="https://app.gridx.example/notifications" style="color:#0ea592;text-decoration-line:none;text-decoration:underline" target="_blank">Manage notifications</a></p><p class="gx-text-tertiary" style="font-size:12px;line-height:18px;margin:0;color:#6b7a99;margin-top:0;margin-bottom:0;margin-left:0;margin-right:0">GridX, <!-- -->1 Test Street, Test City</p></td></tr></tbody></table></td></tr></tbody></table></td></tr></tbody></table></td></tr></tbody></table><!--/$--></body></html>"
+`;
+
+exports[`email templates > order.expired matches its snapshot > text 1`] = `
+"Subject: Your GridX order has expired
+
+GridX
+
+
+ORDER EXPIRED
+
+Your order expired. 2.5 kWh of 10 kWh was not filled.
+
+Filled
+7.5 kWh
+
+Not filled
+2.5 kWh
+
+Order ID
+7
+
+View your orders https://app.gridx.example/history/orders
+
+You get this email because email notifications are on for your GridX account.
+
+Manage notifications https://app.gridx.example/notifications
+
+GridX, 1 Test Street, Test City"
+`;
+
+exports[`email templates > order.filled matches its snapshot > html 1`] = `
+"<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd"><html dir="ltr" lang="en"><head><meta content="text/html; charset=UTF-8" http-equiv="Content-Type"/><meta name="x-apple-disable-message-reformatting"/><meta name="color-scheme" content="light dark"/><meta name="supported-color-schemes" content="light dark"/><title>Your order for 10 kWh is fully filled.</title><style>
+  :root { color-scheme: light dark; supported-color-schemes: light dark; }
+  @media (prefers-color-scheme: dark) {
+    .gx-page { background-color: #0c1424 !important; }
+    .gx-card { background-color: #152035 !important; border-color: #22324d !important; border-top-color: #0ea592 !important; }
+    .gx-well { background-color: #1c2e48 !important; border-color: #22324d !important; }
+    .gx-logo { background-color: #0ea592 !important; }
+    .gx-text-primary { color: #e2eaf4 !important; }
+    .gx-text-secondary { color: #a8bdd4 !important; }
+    .gx-text-tertiary { color: #7a90a8 !important; }
+  }
+  @media only screen and (max-width: 600px) {
+    .gx-card-body { padding: 28px 20px !important; }
+  }
+</style></head><body class="gx-page" dir="ltr" lang="en" style="background-color:#f6f8fb;margin:0"><!--$--><!--html--><!--head--><!--body--><table border="0" width="100%" cellPadding="0" cellSpacing="0" role="presentation" align="center"><tbody><tr><td dir="ltr" lang="en" style="margin:0;background-color:#f6f8fb;font-family:Inter, -apple-system, BlinkMacSystemFont, &#x27;Segoe UI&#x27;, Roboto, Helvetica, Arial, sans-serif"><div style="display:none;overflow:hidden;line-height:1px;opacity:0;max-height:0;max-width:0" data-skip-in-text="true">Your order for 10 kWh is fully filled.<div> ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿</div></div><table align="center" width="100%" border="0" cellPadding="0" cellSpacing="0" role="presentation" class="gx-page" style="background-color:#f6f8fb"><tbody><tr><td><table align="center" width="100%" border="0" cellPadding="0" cellSpacing="0" role="presentation" style="max-width:560px"><tbody><tr style="width:100%"><td style="padding:40px 16px"><table align="center" width="100%" border="0" cellPadding="0" cellSpacing="0" role="presentation"><tbody><tr><td style="padding:0 4px 24px"><table align="left" width="100%" border="0" cellPadding="0" cellSpacing="0" role="presentation" style="width:auto"><tbody style="width:100%"><tr style="width:100%"><td class="gx-logo" align="center" data-skip-in-text="true" data-id="__react-email-column" style="width:32px;height:32px;background-color:#0d1b36;border-radius:8px;color:#ffffff;font-size:16px;line-height:32px">⚡︎</td><td class="gx-text-primary" data-id="__react-email-column" style="padding-left:10px;font-size:18px;font-weight:700;color:#0d1b36">GridX</td></tr></tbody></table></td></tr></tbody></table><table align="center" width="100%" border="0" cellPadding="0" cellSpacing="0" role="presentation" class="gx-card" style="background-color:#ffffff;border:1px solid #e3e8f0;border-top:4px solid #0ea592;border-radius:12px"><tbody><tr><td><table align="center" width="100%" border="0" cellPadding="0" cellSpacing="0" role="presentation"><tbody style="width:100%"><tr style="width:100%"><td class="gx-card-body" data-id="__react-email-column" style="padding:36px 40px"><h1 class="gx-text-primary" style="margin:0 0 16px;font-size:24px;line-height:32px;font-weight:700;color:#0d1b36">Order filled</h1><p class="gx-text-secondary" style="font-size:15px;line-height:24px;margin:0 0 20px;color:#3d4f6e;margin-top:0;margin-right:0;margin-bottom:20px;margin-left:0">Your order for 10 kWh is fully filled.</p><table align="center" width="100%" border="0" cellPadding="0" cellSpacing="0" role="presentation" class="gx-well" style="margin:0 0 24px;background-color:#eef2f8;border:1px solid #e3e8f0;border-radius:8px"><tbody><tr><td style="padding:10px 16px"><table align="center" width="100%" border="0" cellPadding="0" cellSpacing="0" role="presentation"><tbody style="width:100%"><tr style="width:100%"><td class="gx-text-tertiary" data-id="__react-email-column" style="padding:6px 0;font-size:14px;line-height:20px;width:35%;color:#6b7a99">Filled</td><td class="gx-text-primary" align="right" data-id="__react-email-column" style="padding:6px 0;font-size:14px;line-height:20px;font-weight:600;color:#0d1b36;word-break:break-word">10 kWh</td></tr></tbody></table><table align="center" width="100%" border="0" cellPadding="0" cellSpacing="0" role="presentation"><tbody style="width:100%"><tr style="width:100%"><td class="gx-text-tertiary" data-id="__react-email-column" style="padding:6px 0;font-size:14px;line-height:20px;width:35%;color:#6b7a99">Order ID</td><td class="gx-text-primary" align="right" data-id="__react-email-column" style="padding:6px 0;font-size:14px;line-height:20px;font-weight:600;color:#0d1b36;word-break:break-word">7</td></tr></tbody></table></td></tr></tbody></table><a href="https://app.gridx.example/history/orders" style="line-height:20px;text-decoration:none;display:inline-block;max-width:100%;mso-padding-alt:0px;padding:13px 28px;background-color:#0ea592;border-radius:8px;color:#ffffff;font-size:15px;font-weight:600;padding-top:13px;padding-right:28px;padding-bottom:13px;padding-left:28px" target="_blank"><span><!--[if mso]><i style="mso-font-width:466.6666666666667%;mso-text-raise:19.5px" hidden>&#8202;&#8202;&#8202;</i><![endif]--></span><span style="max-width:100%;display:inline-block;line-height:120%;mso-padding-alt:0px;mso-text-raise:9.75px">View your orders</span><span><!--[if mso]><i style="mso-font-width:466.6666666666667%" hidden>&#8202;&#8202;&#8202;&#8203;</i><![endif]--></span></a></td></tr></tbody></table></td></tr></tbody></table><table align="center" width="100%" border="0" cellPadding="0" cellSpacing="0" role="presentation" style="text-align:center"><tbody><tr><td style="padding:28px 16px 0"><p class="gx-text-tertiary" style="font-size:12px;line-height:18px;margin:0 0 8px;color:#6b7a99;margin-top:0;margin-right:0;margin-bottom:8px;margin-left:0">You get this email because email notifications are on for your GridX account.</p><p style="font-size:12px;line-height:18px;margin:0 0 8px;color:#6b7a99;margin-top:0;margin-right:0;margin-bottom:8px;margin-left:0"><a href="https://app.gridx.example/notifications" style="color:#0ea592;text-decoration-line:none;text-decoration:underline" target="_blank">Manage notifications</a></p><p class="gx-text-tertiary" style="font-size:12px;line-height:18px;margin:0;color:#6b7a99;margin-top:0;margin-bottom:0;margin-left:0;margin-right:0">GridX, <!-- -->1 Test Street, Test City</p></td></tr></tbody></table></td></tr></tbody></table></td></tr></tbody></table></td></tr></tbody></table><!--/$--></body></html>"
+`;
+
+exports[`email templates > order.filled matches its snapshot > text 1`] = `
+"Subject: Your order for 10 kWh is filled
+
+GridX
+
+
+ORDER FILLED
+
+Your order for 10 kWh is fully filled.
+
+Filled
+10 kWh
+
+Order ID
+7
+
+View your orders https://app.gridx.example/history/orders
+
+You get this email because email notifications are on for your GridX account.
+
+Manage notifications https://app.gridx.example/notifications
+
+GridX, 1 Test Street, Test City"
+`;
+
+exports[`email templates > order.partially_filled matches its snapshot > html 1`] = `
+"<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd"><html dir="ltr" lang="en"><head><meta content="text/html; charset=UTF-8" http-equiv="Content-Type"/><meta name="x-apple-disable-message-reformatting"/><meta name="color-scheme" content="light dark"/><meta name="supported-color-schemes" content="light dark"/><title>4 kWh of 10 kWh is filled. The rest of your order is still open.</title><style>
+  :root { color-scheme: light dark; supported-color-schemes: light dark; }
+  @media (prefers-color-scheme: dark) {
+    .gx-page { background-color: #0c1424 !important; }
+    .gx-card { background-color: #152035 !important; border-color: #22324d !important; border-top-color: #0ea592 !important; }
+    .gx-well { background-color: #1c2e48 !important; border-color: #22324d !important; }
+    .gx-logo { background-color: #0ea592 !important; }
+    .gx-text-primary { color: #e2eaf4 !important; }
+    .gx-text-secondary { color: #a8bdd4 !important; }
+    .gx-text-tertiary { color: #7a90a8 !important; }
+  }
+  @media only screen and (max-width: 600px) {
+    .gx-card-body { padding: 28px 20px !important; }
+  }
+</style></head><body class="gx-page" dir="ltr" lang="en" style="background-color:#f6f8fb;margin:0"><!--$--><!--html--><!--head--><!--body--><table border="0" width="100%" cellPadding="0" cellSpacing="0" role="presentation" align="center"><tbody><tr><td dir="ltr" lang="en" style="margin:0;background-color:#f6f8fb;font-family:Inter, -apple-system, BlinkMacSystemFont, &#x27;Segoe UI&#x27;, Roboto, Helvetica, Arial, sans-serif"><div style="display:none;overflow:hidden;line-height:1px;opacity:0;max-height:0;max-width:0" data-skip-in-text="true">4 kWh of 10 kWh is filled. The rest of your order is still open.<div> ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿</div></div><table align="center" width="100%" border="0" cellPadding="0" cellSpacing="0" role="presentation" class="gx-page" style="background-color:#f6f8fb"><tbody><tr><td><table align="center" width="100%" border="0" cellPadding="0" cellSpacing="0" role="presentation" style="max-width:560px"><tbody><tr style="width:100%"><td style="padding:40px 16px"><table align="center" width="100%" border="0" cellPadding="0" cellSpacing="0" role="presentation"><tbody><tr><td style="padding:0 4px 24px"><table align="left" width="100%" border="0" cellPadding="0" cellSpacing="0" role="presentation" style="width:auto"><tbody style="width:100%"><tr style="width:100%"><td class="gx-logo" align="center" data-skip-in-text="true" data-id="__react-email-column" style="width:32px;height:32px;background-color:#0d1b36;border-radius:8px;color:#ffffff;font-size:16px;line-height:32px">⚡︎</td><td class="gx-text-primary" data-id="__react-email-column" style="padding-left:10px;font-size:18px;font-weight:700;color:#0d1b36">GridX</td></tr></tbody></table></td></tr></tbody></table><table align="center" width="100%" border="0" cellPadding="0" cellSpacing="0" role="presentation" class="gx-card" style="background-color:#ffffff;border:1px solid #e3e8f0;border-top:4px solid #0ea592;border-radius:12px"><tbody><tr><td><table align="center" width="100%" border="0" cellPadding="0" cellSpacing="0" role="presentation"><tbody style="width:100%"><tr style="width:100%"><td class="gx-card-body" data-id="__react-email-column" style="padding:36px 40px"><h1 class="gx-text-primary" style="margin:0 0 16px;font-size:24px;line-height:32px;font-weight:700;color:#0d1b36">Order partially filled</h1><p class="gx-text-secondary" style="font-size:15px;line-height:24px;margin:0 0 20px;color:#3d4f6e;margin-top:0;margin-right:0;margin-bottom:20px;margin-left:0">4 kWh of 10 kWh is filled. The rest of your order is still open.</p><table align="center" width="100%" border="0" cellPadding="0" cellSpacing="0" role="presentation" class="gx-well" style="margin:0 0 24px;background-color:#eef2f8;border:1px solid #e3e8f0;border-radius:8px"><tbody><tr><td style="padding:10px 16px"><table align="center" width="100%" border="0" cellPadding="0" cellSpacing="0" role="presentation"><tbody style="width:100%"><tr style="width:100%"><td class="gx-text-tertiary" data-id="__react-email-column" style="padding:6px 0;font-size:14px;line-height:20px;width:35%;color:#6b7a99">Filled</td><td class="gx-text-primary" align="right" data-id="__react-email-column" style="padding:6px 0;font-size:14px;line-height:20px;font-weight:600;color:#0d1b36;word-break:break-word">4 kWh</td></tr></tbody></table><table align="center" width="100%" border="0" cellPadding="0" cellSpacing="0" role="presentation"><tbody style="width:100%"><tr style="width:100%"><td class="gx-text-tertiary" data-id="__react-email-column" style="padding:6px 0;font-size:14px;line-height:20px;width:35%;color:#6b7a99">Still open</td><td class="gx-text-primary" align="right" data-id="__react-email-column" style="padding:6px 0;font-size:14px;line-height:20px;font-weight:600;color:#0d1b36;word-break:break-word">6 kWh</td></tr></tbody></table><table align="center" width="100%" border="0" cellPadding="0" cellSpacing="0" role="presentation"><tbody style="width:100%"><tr style="width:100%"><td class="gx-text-tertiary" data-id="__react-email-column" style="padding:6px 0;font-size:14px;line-height:20px;width:35%;color:#6b7a99">Order ID</td><td class="gx-text-primary" align="right" data-id="__react-email-column" style="padding:6px 0;font-size:14px;line-height:20px;font-weight:600;color:#0d1b36;word-break:break-word">7</td></tr></tbody></table></td></tr></tbody></table><a href="https://app.gridx.example/history/orders" style="line-height:20px;text-decoration:none;display:inline-block;max-width:100%;mso-padding-alt:0px;padding:13px 28px;background-color:#0ea592;border-radius:8px;color:#ffffff;font-size:15px;font-weight:600;padding-top:13px;padding-right:28px;padding-bottom:13px;padding-left:28px" target="_blank"><span><!--[if mso]><i style="mso-font-width:466.6666666666667%;mso-text-raise:19.5px" hidden>&#8202;&#8202;&#8202;</i><![endif]--></span><span style="max-width:100%;display:inline-block;line-height:120%;mso-padding-alt:0px;mso-text-raise:9.75px">View your orders</span><span><!--[if mso]><i style="mso-font-width:466.6666666666667%" hidden>&#8202;&#8202;&#8202;&#8203;</i><![endif]--></span></a></td></tr></tbody></table></td></tr></tbody></table><table align="center" width="100%" border="0" cellPadding="0" cellSpacing="0" role="presentation" style="text-align:center"><tbody><tr><td style="padding:28px 16px 0"><p class="gx-text-tertiary" style="font-size:12px;line-height:18px;margin:0 0 8px;color:#6b7a99;margin-top:0;margin-right:0;margin-bottom:8px;margin-left:0">You get this email because email notifications are on for your GridX account.</p><p style="font-size:12px;line-height:18px;margin:0 0 8px;color:#6b7a99;margin-top:0;margin-right:0;margin-bottom:8px;margin-left:0"><a href="https://app.gridx.example/notifications" style="color:#0ea592;text-decoration-line:none;text-decoration:underline" target="_blank">Manage notifications</a></p><p class="gx-text-tertiary" style="font-size:12px;line-height:18px;margin:0;color:#6b7a99;margin-top:0;margin-bottom:0;margin-left:0;margin-right:0">GridX, <!-- -->1 Test Street, Test City</p></td></tr></tbody></table></td></tr></tbody></table></td></tr></tbody></table></td></tr></tbody></table><!--/$--></body></html>"
+`;
+
+exports[`email templates > order.partially_filled matches its snapshot > text 1`] = `
+"Subject: Your order is 40% filled
+
+GridX
+
+
+ORDER PARTIALLY FILLED
+
+4 kWh of 10 kWh is filled. The rest of your order is still open.
+
+Filled
+4 kWh
+
+Still open
+6 kWh
+
+Order ID
+7
+
+View your orders https://app.gridx.example/history/orders
+
+You get this email because email notifications are on for your GridX account.
+
+Manage notifications https://app.gridx.example/notifications
+
+GridX, 1 Test Street, Test City"
+`;
+
+exports[`email templates > order.placed matches its snapshot > html 1`] = `
+"<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd"><html dir="ltr" lang="en"><head><meta content="text/html; charset=UTF-8" http-equiv="Content-Type"/><meta name="x-apple-disable-message-reformatting"/><meta name="color-scheme" content="light dark"/><meta name="supported-color-schemes" content="light dark"/><title>Your order to sell 10 kWh at AED 0.25/kWh is live.</title><style>
+  :root { color-scheme: light dark; supported-color-schemes: light dark; }
+  @media (prefers-color-scheme: dark) {
+    .gx-page { background-color: #0c1424 !important; }
+    .gx-card { background-color: #152035 !important; border-color: #22324d !important; border-top-color: #0ea592 !important; }
+    .gx-well { background-color: #1c2e48 !important; border-color: #22324d !important; }
+    .gx-logo { background-color: #0ea592 !important; }
+    .gx-text-primary { color: #e2eaf4 !important; }
+    .gx-text-secondary { color: #a8bdd4 !important; }
+    .gx-text-tertiary { color: #7a90a8 !important; }
+  }
+  @media only screen and (max-width: 600px) {
+    .gx-card-body { padding: 28px 20px !important; }
+  }
+</style></head><body class="gx-page" dir="ltr" lang="en" style="background-color:#f6f8fb;margin:0"><!--$--><!--html--><!--head--><!--body--><table border="0" width="100%" cellPadding="0" cellSpacing="0" role="presentation" align="center"><tbody><tr><td dir="ltr" lang="en" style="margin:0;background-color:#f6f8fb;font-family:Inter, -apple-system, BlinkMacSystemFont, &#x27;Segoe UI&#x27;, Roboto, Helvetica, Arial, sans-serif"><div style="display:none;overflow:hidden;line-height:1px;opacity:0;max-height:0;max-width:0" data-skip-in-text="true">Your order to sell 10 kWh at AED 0.25/kWh is live.<div> ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿</div></div><table align="center" width="100%" border="0" cellPadding="0" cellSpacing="0" role="presentation" class="gx-page" style="background-color:#f6f8fb"><tbody><tr><td><table align="center" width="100%" border="0" cellPadding="0" cellSpacing="0" role="presentation" style="max-width:560px"><tbody><tr style="width:100%"><td style="padding:40px 16px"><table align="center" width="100%" border="0" cellPadding="0" cellSpacing="0" role="presentation"><tbody><tr><td style="padding:0 4px 24px"><table align="left" width="100%" border="0" cellPadding="0" cellSpacing="0" role="presentation" style="width:auto"><tbody style="width:100%"><tr style="width:100%"><td class="gx-logo" align="center" data-skip-in-text="true" data-id="__react-email-column" style="width:32px;height:32px;background-color:#0d1b36;border-radius:8px;color:#ffffff;font-size:16px;line-height:32px">⚡︎</td><td class="gx-text-primary" data-id="__react-email-column" style="padding-left:10px;font-size:18px;font-weight:700;color:#0d1b36">GridX</td></tr></tbody></table></td></tr></tbody></table><table align="center" width="100%" border="0" cellPadding="0" cellSpacing="0" role="presentation" class="gx-card" style="background-color:#ffffff;border:1px solid #e3e8f0;border-top:4px solid #0ea592;border-radius:12px"><tbody><tr><td><table align="center" width="100%" border="0" cellPadding="0" cellSpacing="0" role="presentation"><tbody style="width:100%"><tr style="width:100%"><td class="gx-card-body" data-id="__react-email-column" style="padding:36px 40px"><h1 class="gx-text-primary" style="margin:0 0 16px;font-size:24px;line-height:32px;font-weight:700;color:#0d1b36">Sell order placed</h1><p class="gx-text-secondary" style="font-size:15px;line-height:24px;margin:0 0 20px;color:#3d4f6e;margin-top:0;margin-right:0;margin-bottom:20px;margin-left:0">Your order to sell 10 kWh at AED 0.25/kWh is live.</p><table align="center" width="100%" border="0" cellPadding="0" cellSpacing="0" role="presentation" class="gx-well" style="margin:0 0 24px;background-color:#eef2f8;border:1px solid #e3e8f0;border-radius:8px"><tbody><tr><td style="padding:10px 16px"><table align="center" width="100%" border="0" cellPadding="0" cellSpacing="0" role="presentation"><tbody style="width:100%"><tr style="width:100%"><td class="gx-text-tertiary" data-id="__react-email-column" style="padding:6px 0;font-size:14px;line-height:20px;width:35%;color:#6b7a99">Energy</td><td class="gx-text-primary" align="right" data-id="__react-email-column" style="padding:6px 0;font-size:14px;line-height:20px;font-weight:600;color:#0d1b36;word-break:break-word">10 kWh</td></tr></tbody></table><table align="center" width="100%" border="0" cellPadding="0" cellSpacing="0" role="presentation"><tbody style="width:100%"><tr style="width:100%"><td class="gx-text-tertiary" data-id="__react-email-column" style="padding:6px 0;font-size:14px;line-height:20px;width:35%;color:#6b7a99">Price</td><td class="gx-text-primary" align="right" data-id="__react-email-column" style="padding:6px 0;font-size:14px;line-height:20px;font-weight:600;color:#0d1b36;word-break:break-word">AED 0.25/kWh</td></tr></tbody></table><table align="center" width="100%" border="0" cellPadding="0" cellSpacing="0" role="presentation"><tbody style="width:100%"><tr style="width:100%"><td class="gx-text-tertiary" data-id="__react-email-column" style="padding:6px 0;font-size:14px;line-height:20px;width:35%;color:#6b7a99">Order ID</td><td class="gx-text-primary" align="right" data-id="__react-email-column" style="padding:6px 0;font-size:14px;line-height:20px;font-weight:600;color:#0d1b36;word-break:break-word">7</td></tr></tbody></table></td></tr></tbody></table><a href="https://app.gridx.example/history/orders" style="line-height:20px;text-decoration:none;display:inline-block;max-width:100%;mso-padding-alt:0px;padding:13px 28px;background-color:#0ea592;border-radius:8px;color:#ffffff;font-size:15px;font-weight:600;padding-top:13px;padding-right:28px;padding-bottom:13px;padding-left:28px" target="_blank"><span><!--[if mso]><i style="mso-font-width:466.6666666666667%;mso-text-raise:19.5px" hidden>&#8202;&#8202;&#8202;</i><![endif]--></span><span style="max-width:100%;display:inline-block;line-height:120%;mso-padding-alt:0px;mso-text-raise:9.75px">View your orders</span><span><!--[if mso]><i style="mso-font-width:466.6666666666667%" hidden>&#8202;&#8202;&#8202;&#8203;</i><![endif]--></span></a></td></tr></tbody></table></td></tr></tbody></table><table align="center" width="100%" border="0" cellPadding="0" cellSpacing="0" role="presentation" style="text-align:center"><tbody><tr><td style="padding:28px 16px 0"><p class="gx-text-tertiary" style="font-size:12px;line-height:18px;margin:0 0 8px;color:#6b7a99;margin-top:0;margin-right:0;margin-bottom:8px;margin-left:0">You get this email because email notifications are on for your GridX account.</p><p style="font-size:12px;line-height:18px;margin:0 0 8px;color:#6b7a99;margin-top:0;margin-right:0;margin-bottom:8px;margin-left:0"><a href="https://app.gridx.example/notifications" style="color:#0ea592;text-decoration-line:none;text-decoration:underline" target="_blank">Manage notifications</a></p><p class="gx-text-tertiary" style="font-size:12px;line-height:18px;margin:0;color:#6b7a99;margin-top:0;margin-bottom:0;margin-left:0;margin-right:0">GridX, <!-- -->1 Test Street, Test City</p></td></tr></tbody></table></td></tr></tbody></table></td></tr></tbody></table></td></tr></tbody></table><!--/$--></body></html>"
+`;
+
+exports[`email templates > order.placed matches its snapshot > text 1`] = `
+"Subject: Your sell order for 10 kWh is live
+
+GridX
+
+
+SELL ORDER PLACED
+
+Your order to sell 10 kWh at AED 0.25/kWh is live.
+
+Energy
+10 kWh
+
+Price
+AED 0.25/kWh
+
+Order ID
+7
+
+View your orders https://app.gridx.example/history/orders
+
+You get this email because email notifications are on for your GridX account.
+
+Manage notifications https://app.gridx.example/notifications
+
+GridX, 1 Test Street, Test City"
+`;
+
+exports[`email templates > trade.bought matches its snapshot > html 1`] = `
+"<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd"><html dir="ltr" lang="en"><head><meta content="text/html; charset=UTF-8" http-equiv="Content-Type"/><meta name="x-apple-disable-message-reformatting"/><meta name="color-scheme" content="light dark"/><meta name="supported-color-schemes" content="light dark"/><title>You bought 5 kWh at AED 0.25/kWh.</title><style>
+  :root { color-scheme: light dark; supported-color-schemes: light dark; }
+  @media (prefers-color-scheme: dark) {
+    .gx-page { background-color: #0c1424 !important; }
+    .gx-card { background-color: #152035 !important; border-color: #22324d !important; border-top-color: #0ea592 !important; }
+    .gx-well { background-color: #1c2e48 !important; border-color: #22324d !important; }
+    .gx-logo { background-color: #0ea592 !important; }
+    .gx-text-primary { color: #e2eaf4 !important; }
+    .gx-text-secondary { color: #a8bdd4 !important; }
+    .gx-text-tertiary { color: #7a90a8 !important; }
+  }
+  @media only screen and (max-width: 600px) {
+    .gx-card-body { padding: 28px 20px !important; }
+  }
+</style></head><body class="gx-page" dir="ltr" lang="en" style="background-color:#f6f8fb;margin:0"><!--$--><!--html--><!--head--><!--body--><table border="0" width="100%" cellPadding="0" cellSpacing="0" role="presentation" align="center"><tbody><tr><td dir="ltr" lang="en" style="margin:0;background-color:#f6f8fb;font-family:Inter, -apple-system, BlinkMacSystemFont, &#x27;Segoe UI&#x27;, Roboto, Helvetica, Arial, sans-serif"><div style="display:none;overflow:hidden;line-height:1px;opacity:0;max-height:0;max-width:0" data-skip-in-text="true">You bought 5 kWh at AED 0.25/kWh.<div> ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿</div></div><table align="center" width="100%" border="0" cellPadding="0" cellSpacing="0" role="presentation" class="gx-page" style="background-color:#f6f8fb"><tbody><tr><td><table align="center" width="100%" border="0" cellPadding="0" cellSpacing="0" role="presentation" style="max-width:560px"><tbody><tr style="width:100%"><td style="padding:40px 16px"><table align="center" width="100%" border="0" cellPadding="0" cellSpacing="0" role="presentation"><tbody><tr><td style="padding:0 4px 24px"><table align="left" width="100%" border="0" cellPadding="0" cellSpacing="0" role="presentation" style="width:auto"><tbody style="width:100%"><tr style="width:100%"><td class="gx-logo" align="center" data-skip-in-text="true" data-id="__react-email-column" style="width:32px;height:32px;background-color:#0d1b36;border-radius:8px;color:#ffffff;font-size:16px;line-height:32px">⚡︎</td><td class="gx-text-primary" data-id="__react-email-column" style="padding-left:10px;font-size:18px;font-weight:700;color:#0d1b36">GridX</td></tr></tbody></table></td></tr></tbody></table><table align="center" width="100%" border="0" cellPadding="0" cellSpacing="0" role="presentation" class="gx-card" style="background-color:#ffffff;border:1px solid #e3e8f0;border-top:4px solid #0ea592;border-radius:12px"><tbody><tr><td><table align="center" width="100%" border="0" cellPadding="0" cellSpacing="0" role="presentation"><tbody style="width:100%"><tr style="width:100%"><td class="gx-card-body" data-id="__react-email-column" style="padding:36px 40px"><h1 class="gx-text-primary" style="margin:0 0 16px;font-size:24px;line-height:32px;font-weight:700;color:#0d1b36">Energy bought</h1><p class="gx-text-secondary" style="font-size:15px;line-height:24px;margin:0 0 20px;color:#3d4f6e;margin-top:0;margin-right:0;margin-bottom:20px;margin-left:0">You bought 5 kWh at AED 0.25/kWh.</p><table align="center" width="100%" border="0" cellPadding="0" cellSpacing="0" role="presentation" class="gx-well" style="margin:0 0 24px;background-color:#eef2f8;border:1px solid #e3e8f0;border-radius:8px"><tbody><tr><td style="padding:10px 16px"><table align="center" width="100%" border="0" cellPadding="0" cellSpacing="0" role="presentation"><tbody style="width:100%"><tr style="width:100%"><td class="gx-text-tertiary" data-id="__react-email-column" style="padding:6px 0;font-size:14px;line-height:20px;width:35%;color:#6b7a99">Energy</td><td class="gx-text-primary" align="right" data-id="__react-email-column" style="padding:6px 0;font-size:14px;line-height:20px;font-weight:600;color:#0d1b36;word-break:break-word">5 kWh</td></tr></tbody></table><table align="center" width="100%" border="0" cellPadding="0" cellSpacing="0" role="presentation"><tbody style="width:100%"><tr style="width:100%"><td class="gx-text-tertiary" data-id="__react-email-column" style="padding:6px 0;font-size:14px;line-height:20px;width:35%;color:#6b7a99">Price</td><td class="gx-text-primary" align="right" data-id="__react-email-column" style="padding:6px 0;font-size:14px;line-height:20px;font-weight:600;color:#0d1b36;word-break:break-word">AED 0.25/kWh</td></tr></tbody></table><table align="center" width="100%" border="0" cellPadding="0" cellSpacing="0" role="presentation"><tbody style="width:100%"><tr style="width:100%"><td class="gx-text-tertiary" data-id="__react-email-column" style="padding:6px 0;font-size:14px;line-height:20px;width:35%;color:#6b7a99">Trade ID</td><td class="gx-text-primary" align="right" data-id="__react-email-column" style="padding:6px 0;font-size:14px;line-height:20px;font-weight:600;color:#0d1b36;word-break:break-word">101</td></tr></tbody></table></td></tr></tbody></table><a href="https://app.gridx.example/history/trades" style="line-height:20px;text-decoration:none;display:inline-block;max-width:100%;mso-padding-alt:0px;padding:13px 28px;background-color:#0ea592;border-radius:8px;color:#ffffff;font-size:15px;font-weight:600;padding-top:13px;padding-right:28px;padding-bottom:13px;padding-left:28px" target="_blank"><span><!--[if mso]><i style="mso-font-width:466.6666666666667%;mso-text-raise:19.5px" hidden>&#8202;&#8202;&#8202;</i><![endif]--></span><span style="max-width:100%;display:inline-block;line-height:120%;mso-padding-alt:0px;mso-text-raise:9.75px">View your trades</span><span><!--[if mso]><i style="mso-font-width:466.6666666666667%" hidden>&#8202;&#8202;&#8202;&#8203;</i><![endif]--></span></a></td></tr></tbody></table></td></tr></tbody></table><table align="center" width="100%" border="0" cellPadding="0" cellSpacing="0" role="presentation" style="text-align:center"><tbody><tr><td style="padding:28px 16px 0"><p class="gx-text-tertiary" style="font-size:12px;line-height:18px;margin:0 0 8px;color:#6b7a99;margin-top:0;margin-right:0;margin-bottom:8px;margin-left:0">You get this email because email notifications are on for your GridX account.</p><p style="font-size:12px;line-height:18px;margin:0 0 8px;color:#6b7a99;margin-top:0;margin-right:0;margin-bottom:8px;margin-left:0"><a href="https://app.gridx.example/notifications" style="color:#0ea592;text-decoration-line:none;text-decoration:underline" target="_blank">Manage notifications</a></p><p class="gx-text-tertiary" style="font-size:12px;line-height:18px;margin:0;color:#6b7a99;margin-top:0;margin-bottom:0;margin-left:0;margin-right:0">GridX, <!-- -->1 Test Street, Test City</p></td></tr></tbody></table></td></tr></tbody></table></td></tr></tbody></table></td></tr></tbody></table><!--/$--></body></html>"
+`;
+
+exports[`email templates > trade.bought matches its snapshot > text 1`] = `
+"Subject: You bought 5 kWh on GridX
+
+GridX
+
+
+ENERGY BOUGHT
+
+You bought 5 kWh at AED 0.25/kWh.
+
+Energy
+5 kWh
+
+Price
+AED 0.25/kWh
+
+Trade ID
+101
+
+View your trades https://app.gridx.example/history/trades
+
+You get this email because email notifications are on for your GridX account.
+
+Manage notifications https://app.gridx.example/notifications
+
+GridX, 1 Test Street, Test City"
+`;
+
+exports[`email templates > trade.sold matches its snapshot > html 1`] = `
+"<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd"><html dir="ltr" lang="en"><head><meta content="text/html; charset=UTF-8" http-equiv="Content-Type"/><meta name="x-apple-disable-message-reformatting"/><meta name="color-scheme" content="light dark"/><meta name="supported-color-schemes" content="light dark"/><title>You sold 5 kWh at AED 0.25/kWh.</title><style>
+  :root { color-scheme: light dark; supported-color-schemes: light dark; }
+  @media (prefers-color-scheme: dark) {
+    .gx-page { background-color: #0c1424 !important; }
+    .gx-card { background-color: #152035 !important; border-color: #22324d !important; border-top-color: #0ea592 !important; }
+    .gx-well { background-color: #1c2e48 !important; border-color: #22324d !important; }
+    .gx-logo { background-color: #0ea592 !important; }
+    .gx-text-primary { color: #e2eaf4 !important; }
+    .gx-text-secondary { color: #a8bdd4 !important; }
+    .gx-text-tertiary { color: #7a90a8 !important; }
+  }
+  @media only screen and (max-width: 600px) {
+    .gx-card-body { padding: 28px 20px !important; }
+  }
+</style></head><body class="gx-page" dir="ltr" lang="en" style="background-color:#f6f8fb;margin:0"><!--$--><!--html--><!--head--><!--body--><table border="0" width="100%" cellPadding="0" cellSpacing="0" role="presentation" align="center"><tbody><tr><td dir="ltr" lang="en" style="margin:0;background-color:#f6f8fb;font-family:Inter, -apple-system, BlinkMacSystemFont, &#x27;Segoe UI&#x27;, Roboto, Helvetica, Arial, sans-serif"><div style="display:none;overflow:hidden;line-height:1px;opacity:0;max-height:0;max-width:0" data-skip-in-text="true">You sold 5 kWh at AED 0.25/kWh.<div> ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿</div></div><table align="center" width="100%" border="0" cellPadding="0" cellSpacing="0" role="presentation" class="gx-page" style="background-color:#f6f8fb"><tbody><tr><td><table align="center" width="100%" border="0" cellPadding="0" cellSpacing="0" role="presentation" style="max-width:560px"><tbody><tr style="width:100%"><td style="padding:40px 16px"><table align="center" width="100%" border="0" cellPadding="0" cellSpacing="0" role="presentation"><tbody><tr><td style="padding:0 4px 24px"><table align="left" width="100%" border="0" cellPadding="0" cellSpacing="0" role="presentation" style="width:auto"><tbody style="width:100%"><tr style="width:100%"><td class="gx-logo" align="center" data-skip-in-text="true" data-id="__react-email-column" style="width:32px;height:32px;background-color:#0d1b36;border-radius:8px;color:#ffffff;font-size:16px;line-height:32px">⚡︎</td><td class="gx-text-primary" data-id="__react-email-column" style="padding-left:10px;font-size:18px;font-weight:700;color:#0d1b36">GridX</td></tr></tbody></table></td></tr></tbody></table><table align="center" width="100%" border="0" cellPadding="0" cellSpacing="0" role="presentation" class="gx-card" style="background-color:#ffffff;border:1px solid #e3e8f0;border-top:4px solid #0ea592;border-radius:12px"><tbody><tr><td><table align="center" width="100%" border="0" cellPadding="0" cellSpacing="0" role="presentation"><tbody style="width:100%"><tr style="width:100%"><td class="gx-card-body" data-id="__react-email-column" style="padding:36px 40px"><h1 class="gx-text-primary" style="margin:0 0 16px;font-size:24px;line-height:32px;font-weight:700;color:#0d1b36">Energy sold</h1><p class="gx-text-secondary" style="font-size:15px;line-height:24px;margin:0 0 20px;color:#3d4f6e;margin-top:0;margin-right:0;margin-bottom:20px;margin-left:0">You sold 5 kWh at AED 0.25/kWh.</p><table align="center" width="100%" border="0" cellPadding="0" cellSpacing="0" role="presentation" class="gx-well" style="margin:0 0 24px;background-color:#eef2f8;border:1px solid #e3e8f0;border-radius:8px"><tbody><tr><td style="padding:10px 16px"><table align="center" width="100%" border="0" cellPadding="0" cellSpacing="0" role="presentation"><tbody style="width:100%"><tr style="width:100%"><td class="gx-text-tertiary" data-id="__react-email-column" style="padding:6px 0;font-size:14px;line-height:20px;width:35%;color:#6b7a99">Energy</td><td class="gx-text-primary" align="right" data-id="__react-email-column" style="padding:6px 0;font-size:14px;line-height:20px;font-weight:600;color:#0d1b36;word-break:break-word">5 kWh</td></tr></tbody></table><table align="center" width="100%" border="0" cellPadding="0" cellSpacing="0" role="presentation"><tbody style="width:100%"><tr style="width:100%"><td class="gx-text-tertiary" data-id="__react-email-column" style="padding:6px 0;font-size:14px;line-height:20px;width:35%;color:#6b7a99">Price</td><td class="gx-text-primary" align="right" data-id="__react-email-column" style="padding:6px 0;font-size:14px;line-height:20px;font-weight:600;color:#0d1b36;word-break:break-word">AED 0.25/kWh</td></tr></tbody></table><table align="center" width="100%" border="0" cellPadding="0" cellSpacing="0" role="presentation"><tbody style="width:100%"><tr style="width:100%"><td class="gx-text-tertiary" data-id="__react-email-column" style="padding:6px 0;font-size:14px;line-height:20px;width:35%;color:#6b7a99">Trade ID</td><td class="gx-text-primary" align="right" data-id="__react-email-column" style="padding:6px 0;font-size:14px;line-height:20px;font-weight:600;color:#0d1b36;word-break:break-word">101</td></tr></tbody></table></td></tr></tbody></table><a href="https://app.gridx.example/history/trades" style="line-height:20px;text-decoration:none;display:inline-block;max-width:100%;mso-padding-alt:0px;padding:13px 28px;background-color:#0ea592;border-radius:8px;color:#ffffff;font-size:15px;font-weight:600;padding-top:13px;padding-right:28px;padding-bottom:13px;padding-left:28px" target="_blank"><span><!--[if mso]><i style="mso-font-width:466.6666666666667%;mso-text-raise:19.5px" hidden>&#8202;&#8202;&#8202;</i><![endif]--></span><span style="max-width:100%;display:inline-block;line-height:120%;mso-padding-alt:0px;mso-text-raise:9.75px">View your trades</span><span><!--[if mso]><i style="mso-font-width:466.6666666666667%" hidden>&#8202;&#8202;&#8202;&#8203;</i><![endif]--></span></a></td></tr></tbody></table></td></tr></tbody></table><table align="center" width="100%" border="0" cellPadding="0" cellSpacing="0" role="presentation" style="text-align:center"><tbody><tr><td style="padding:28px 16px 0"><p class="gx-text-tertiary" style="font-size:12px;line-height:18px;margin:0 0 8px;color:#6b7a99;margin-top:0;margin-right:0;margin-bottom:8px;margin-left:0">You get this email because email notifications are on for your GridX account.</p><p style="font-size:12px;line-height:18px;margin:0 0 8px;color:#6b7a99;margin-top:0;margin-right:0;margin-bottom:8px;margin-left:0"><a href="https://app.gridx.example/notifications" style="color:#0ea592;text-decoration-line:none;text-decoration:underline" target="_blank">Manage notifications</a></p><p class="gx-text-tertiary" style="font-size:12px;line-height:18px;margin:0;color:#6b7a99;margin-top:0;margin-bottom:0;margin-left:0;margin-right:0">GridX, <!-- -->1 Test Street, Test City</p></td></tr></tbody></table></td></tr></tbody></table></td></tr></tbody></table></td></tr></tbody></table><!--/$--></body></html>"
+`;
+
+exports[`email templates > trade.sold matches its snapshot > text 1`] = `
+"Subject: You sold 5 kWh on GridX
+
+GridX
+
+
+ENERGY SOLD
+
+You sold 5 kWh at AED 0.25/kWh.
+
+Energy
+5 kWh
+
+Price
+AED 0.25/kWh
+
+Trade ID
+101
+
+View your trades https://app.gridx.example/history/trades
+
+You get this email because email notifications are on for your GridX account.
+
+Manage notifications https://app.gridx.example/notifications
+
+GridX, 1 Test Street, Test City"
+`;

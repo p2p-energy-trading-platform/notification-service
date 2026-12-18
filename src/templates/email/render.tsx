@@ -8,7 +8,7 @@ import { NotificationEmail } from './notification-email.js';
 const MANAGE_PATH = '/notifications';
 
 export interface EmailOptions extends FormatOptions {
-  webAppUrl: string; 
+  webAppUrl: string;
   companyAddress: string;
 }
 

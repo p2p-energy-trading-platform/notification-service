@@ -40,6 +40,26 @@ describe('email templates', () => {
     expect(html).not.toMatch(/<link\b[^>]*href=/i);
   });
 
+  it('adds the unsubscribe link to the footer when there is one', async () => {
+    const unsubscribeUrl =
+      'https://api.gridx.example/api/v1/notifications/unsubscribe?token=abc.def';
+    const { html, text } = await renderEmail('trade.sold', samples['trade.sold'], {
+      ...options,
+      unsubscribeUrl,
+    });
+
+    expect(html).toContain(`href="${unsubscribeUrl}"`);
+    expect(html).toContain('Unsubscribe from trading emails');
+    expect(text).toContain(`Unsubscribe from trading emails ${unsubscribeUrl}`);
+  });
+
+  it('shows no unsubscribe link without one', async () => {
+    const { html, text } = await renderEmail('trade.sold', samples['trade.sold'], options);
+
+    expect(html).not.toContain('Unsubscribe');
+    expect(text).not.toContain('Unsubscribe');
+  });
+
   it('escapes event data instead of inserting it as HTML', async () => {
     const tradeId = '<img src="https://evil.example/x.gif"><script>alert(1)</script>';
     const sample = samples['trade.sold'] as Record<string, unknown>;

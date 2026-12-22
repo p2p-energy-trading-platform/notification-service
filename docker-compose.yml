@@ -29,6 +29,7 @@ services:
       DATABASE_URL: ${DOCKER_POSTGRES_URL}
       REDIS_URL: redis://redis:6379
       KAFKA_BROKERS: kafka:29092
+      AUTH_SERVICE_GRPC_URL: http://auth-service:50051
 
     depends_on:
       notification-migrate:

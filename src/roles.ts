@@ -5,9 +5,12 @@ import type { AppConfig } from './config/types.js';
 import type { DbClient } from './infrastructure/database/client.js';
 import type { RedisClient } from './infrastructure/redis/client.js';
 import { createKafkaConsumer } from './consumer/kafka-consumer.js';
+import { createEmailSender } from './delivery/channels/email.js';
 import { createInAppSender } from './delivery/channels/in-app.js';
 import { createDeliveryWorker } from './delivery/worker.js';
 import { createUnreadCounter } from './features/inbox/unread-count.js';
+import { createAuthClient } from './infrastructure/auth-client/client.js';
+import { createMailtrapProvider } from './infrastructure/email/mailtrap-provider.js';
 import { createRealtimePublisher, withPublisher } from './realtime/publisher.js';
 import { createGrpcServer } from './transport/grpc/server.js';
 
@@ -46,12 +49,27 @@ export function createRoleComponents(deps: RoleComponentDeps): Component[] {
       publisher,
     });
 
-    components.push(
-      withPublisher(
-        createDeliveryWorker({ log: deps.log, db: deps.db, senders: [inApp] }),
-        publisher,
-      ),
+    const auth = createAuthClient({ url: deps.config.AUTH_SERVICE_GRPC_URL });
+    const email = createEmailSender({
+      db: deps.db,
+      auth,
+      provider: createMailtrapProvider(deps.config),
+      webAppUrl: deps.config.FRONTEND_BASE_URL,
+      companyAddress: deps.config.COMPANY_ADDRESS,
+    });
+
+    const worker = withPublisher(
+      createDeliveryWorker({ log: deps.log, db: deps.db, senders: [inApp, email] }),
+      publisher,
     );
+
+    components.push({
+      ...worker,
+      async stop() {
+        await worker.stop();
+        auth.close();
+      },
+    });
   }
 
   if (roles.includes('api')) {

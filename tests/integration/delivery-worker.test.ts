@@ -9,6 +9,7 @@ import { createDeliveryQueue } from '../../src/delivery/queue.js';
 import type { ChannelSender, DeliveryJob } from '../../src/delivery/types.js';
 import { createDeliveryWorker } from '../../src/delivery/worker.js';
 import type { Channel } from '../../src/features/preferences/defaults.js';
+import { isEmailSuppressed } from '../../src/features/suppressions/suppressions.js';
 import { reapStuckJobs } from '../../src/jobs/stuck-jobs-reaper.js';
 import type { Component } from '../../src/roles.js';
 import { testConfig } from '../fixtures/config.js';
@@ -82,11 +83,14 @@ async function jobRow(id: string) {
       attempts: number;
       lastErrorCode: string | null;
       providerMessageId: string | null;
+      skipReason: string | null;
+      lockedUntil: Date | null;
       retryInSeconds: number | null;
     }[]
   >`
     SELECT status, attempts, last_error_code AS "lastErrorCode",
            provider_message_id AS "providerMessageId",
+           skip_reason AS "skipReason", locked_until AS "lockedUntil",
            EXTRACT(EPOCH FROM next_attempt_at - now())::float AS "retryInSeconds"
     FROM notification_deliveries
     WHERE id = ${id}
@@ -216,6 +220,24 @@ describe('delivery worker (real PostgreSQL)', () => {
     );
   });
 
+  it('stores a skipped job with its reason and never claims it again', async () => {
+    const id = await seedJob({ channel: 'email' });
+    const send = vi.fn<ChannelSender['send']>(async () => ({ skipReason: 'email_unverified' }));
+    await startWorker([sender('email', send)]);
+
+    await waitUntil(async () =>
+      expect(await jobRow(id)).toMatchObject({
+        status: 'skipped',
+        attempts: 1,
+        skipReason: 'email_unverified',
+        lockedUntil: null,
+      }),
+    );
+
+    await delay(300);
+    expect(send).toHaveBeenCalledTimes(1);
+  });
+
   it('schedules a retry with backoff after a temporary error', async () => {
     const id = await seedJob();
     await startWorker([
@@ -312,5 +334,21 @@ describe('stuck jobs reaper (real PostgreSQL)', () => {
       attempts: 2,
       providerMessageId: null,
     });
+  });
+});
+
+describe('email suppressions (real PostgreSQL)', () => {
+  afterEach(async () => {
+    await pg.sql`TRUNCATE email_suppressions`;
+  });
+
+  it('finds a suppressed address whatever its case and spaces', async () => {
+    await pg.sql`
+      INSERT INTO email_suppressions (email_hash, reason)
+      VALUES (encode(sha256('bounced@example.com'), 'hex'), 'hard_bounce')
+    `;
+
+    expect(await isEmailSuppressed(pg.sql, ' Bounced@Example.COM ')).toBe(true);
+    expect(await isEmailSuppressed(pg.sql, 'other@example.com')).toBe(false);
   });
 });

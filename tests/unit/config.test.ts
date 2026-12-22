@@ -46,6 +46,8 @@ describe('parseConfig', () => {
       MAILTRAP_INBOX_ID: 1,
       FRONTEND_BASE_URL: 'https://app.gridx.example',
       COMPANY_ADDRESS: '1 Test Street, Test City',
+      UNSUBSCRIBE_TOKEN_KEY_ID: 'test-1',
+      UNSUBSCRIBE_TOKEN_SECRETS: { 'test-1': 'test-secret-that-is-at-least-32-chars' },
       SHUTDOWN_TIMEOUT_MS: 8000,
       LOG_LEVEL: 'info',
     });
@@ -102,6 +104,8 @@ describe('parseConfig', () => {
       'MAILTRAP_API_KEY',
       'MAILTRAP_FROM_EMAIL',
       'REDIS_URL',
+      'UNSUBSCRIBE_TOKEN_KEY_ID',
+      'UNSUBSCRIBE_TOKEN_SECRETS',
     ]);
   });
 
@@ -126,5 +130,35 @@ describe('parseConfig', () => {
     expect(problemsFor({ AUTH_SERVICE_GRPC_URL: 'auth-service:50051' })[0]).toMatch(
       /^AUTH_SERVICE_GRPC_URL: /,
     );
+  });
+
+  it('reads several key:secret pairs', () => {
+    const config = parseConfig({
+      ...requiredEnv,
+      UNSUBSCRIBE_TOKEN_KEY_ID: 'key-2',
+      UNSUBSCRIBE_TOKEN_SECRETS: ` key-1:${'a'.repeat(32)} , key-2:${'b'.repeat(32)}`,
+    });
+
+    expect(config.UNSUBSCRIBE_TOKEN_SECRETS).toEqual({
+      'key-1': 'a'.repeat(32),
+      'key-2': 'b'.repeat(32),
+    });
+  });
+
+  it.each([
+    ['a short secret', 'test-1:short', 'UNSUBSCRIBE_TOKEN_SECRETS'],
+    ['a pair without a secret', 'test-1', 'UNSUBSCRIBE_TOKEN_SECRETS'],
+    ['an empty list', '', 'UNSUBSCRIBE_TOKEN_SECRETS'],
+    ['a key ID with a space', `my key:${'a'.repeat(32)}`, 'UNSUBSCRIBE_TOKEN_SECRETS'],
+  ])('rejects %s', (_name, secrets, variable) => {
+    expect(problemsFor({ UNSUBSCRIBE_TOKEN_SECRETS: secrets })[0]).toMatch(
+      new RegExp(`^${variable}: `),
+    );
+  });
+
+  it('rejects a current key ID that has no secret', () => {
+    expect(problemsFor({ UNSUBSCRIBE_TOKEN_KEY_ID: 'test-2' })).toEqual([
+      'UNSUBSCRIBE_TOKEN_KEY_ID: must be one of the keys in UNSUBSCRIBE_TOKEN_SECRETS',
+    ]);
   });
 });

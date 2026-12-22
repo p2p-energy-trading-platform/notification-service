@@ -8,6 +8,7 @@ const MAX_ERROR_LENGTH = 1_000;
 export interface DeliveryQueue {
   claim(channel: Channel, limit: number, lockSeconds: number): Promise<DeliveryJob[]>;
   markSent(job: DeliveryJob, providerMessageId: string | undefined): Promise<void>;
+  markSkipped(job: DeliveryJob, reason: string): Promise<void>;
   markRetry(job: DeliveryJob, delayMs: number, code: string, error: string): Promise<void>;
   markFailed(job: DeliveryJob, code: string, error: string): Promise<void>;
 }
@@ -42,6 +43,14 @@ export function createDeliveryQueue(sql: () => postgres.Sql): DeliveryQueue {
         UPDATE notification_deliveries
         SET status = 'sent', sent_at = now(), locked_until = NULL,
             provider_message_id = ${providerMessageId ?? null}
+        WHERE id = ${job.id} AND status = 'processing' AND attempts = ${job.attempts}
+      `;
+    },
+
+    async markSkipped(job, reason) {
+      await sql()`
+        UPDATE notification_deliveries
+        SET status = 'skipped', skip_reason = ${reason}, locked_until = NULL
         WHERE id = ${job.id} AND status = 'processing' AND attempts = ${job.attempts}
       `;
     },

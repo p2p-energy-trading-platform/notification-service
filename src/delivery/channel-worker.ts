@@ -57,6 +57,14 @@ export function createChannelWorker(options: ChannelWorkerOptions): ChannelWorke
   async function deliver(job: DeliveryJob): Promise<void> {
     try {
       const result = await sender.send(job);
+
+      if (result.skipReason !== undefined) {
+        await queue.markSkipped(job, result.skipReason);
+        deliveriesTotal.inc({ channel, result: 'skipped' });
+        log.debug({ channel, jobId: job.id, reason: result.skipReason }, 'Delivery skipped');
+        return;
+      }
+
       await queue.markSent(job, result.providerMessageId);
       deliveriesTotal.inc({ channel, result: 'sent' });
       return;

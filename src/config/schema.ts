@@ -91,6 +91,7 @@ const baseSchema = z.object({
   ),
 
   FRONTEND_BASE_URL: z.url({ protocol: /^https?$/ }),
+  PUBLIC_API_BASE_URL: z.url({ protocol: /^https?$/ }), // gateway, used for unsubscribe links
   COMPANY_ADDRESS: z.string().trim().min(1),
 
   UNSUBSCRIBE_TOKEN_KEY_ID: z.string().min(1), // signs new unsubscribe links

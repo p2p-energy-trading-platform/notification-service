@@ -2,8 +2,13 @@ import type { DbClient } from '../../infrastructure/database/client.js';
 import type { AuthClient } from '../../infrastructure/auth-client/client.js';
 import type { EmailProvider } from '../../infrastructure/email/provider.js';
 import { loadRecipientSettings } from '../../features/notifications/recipient.js';
-import { type Category, isChannelEnabled } from '../../features/preferences/defaults.js';
+import {
+  type Category,
+  isChannelEnabled,
+  MANDATORY_CATEGORIES,
+} from '../../features/preferences/defaults.js';
 import { isEmailSuppressed } from '../../features/suppressions/suppressions.js';
+import type { UnsubscribeTokens } from '../../features/unsubscribe/token.js';
 import { renderEmail, type RenderedEmail } from '../../templates/email/render.js';
 import { emailSkipReason } from '../email-policy.js';
 import { DeliveryError } from '../errors.js';
@@ -15,7 +20,11 @@ export interface EmailSenderDeps {
   provider: EmailProvider;
   webAppUrl: string;
   companyAddress: string;
+  unsubscribeTokens: UnsubscribeTokens;
+  publicApiUrl: string; 
 }
+
+export const UNSUBSCRIBE_PATH = '/api/v1/notifications/unsubscribe';
 
 interface StoredNotification {
   type: string;
@@ -42,9 +51,22 @@ async function loadNotification(sql: DbClient, job: DeliveryJob): Promise<Stored
 }
 
 export function createEmailSender(deps: EmailSenderDeps): ChannelSender {
+  // Security emails cannot be turned off, so they get no link.
+  function unsubscribeUrl(job: DeliveryJob, category: Category): string | undefined {
+    if (MANDATORY_CATEGORIES.has(category)) {
+      return undefined;
+    }
+
+    const url = new URL(UNSUBSCRIBE_PATH, deps.publicApiUrl);
+    url.searchParams.set('token', deps.unsubscribeTokens.create({ userId: job.userId, category }));
+
+    return url.href;
+  }
+
   async function render(
     notification: StoredNotification,
     settings: { locale?: string; timeZone?: string },
+    unsubscribe: string | undefined,
   ): Promise<RenderedEmail> {
     try {
       return await renderEmail(notification.type, notification.data, {
@@ -52,6 +74,7 @@ export function createEmailSender(deps: EmailSenderDeps): ChannelSender {
         companyAddress: deps.companyAddress,
         locale: settings.locale,
         timeZone: settings.timeZone,
+        unsubscribeUrl: unsubscribe,
       });
     } catch (error) {
       throw new DeliveryError(
@@ -88,12 +111,19 @@ export function createEmailSender(deps: EmailSenderDeps): ChannelSender {
         return { skipReason: 'email_suppressed' };
       }
 
-      const email = await render(notification, settings);
+      const unsubscribe = unsubscribeUrl(job, notification.category);
+      const email = await render(notification, settings, unsubscribe);
 
       const { messageId } = await deps.provider.send({
         to: user.name ? { email: user.email, name: user.name } : { email: user.email },
         ...email,
-        headers: { 'X-GridX-Delivery-Id': job.id },
+        headers: {
+          'X-GridX-Delivery-Id': job.id,
+          ...(unsubscribe && {
+            'List-Unsubscribe': `<${unsubscribe}>`,
+            'List-Unsubscribe-Post': 'List-Unsubscribe=One-Click',
+          }),
+        },
       });
 
       return messageId === undefined ? {} : { providerMessageId: messageId };

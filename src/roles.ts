@@ -37,6 +37,10 @@ export interface RoleComponentDeps {
 export function createRoleComponents(deps: RoleComponentDeps): Component[] {
   const roles = deps.config.SERVICE_ROLES;
   const components: Component[] = [];
+  const unsubscribeTokens = createUnsubscribeTokens({
+    keyId: deps.config.UNSUBSCRIBE_TOKEN_KEY_ID,
+    secrets: deps.config.UNSUBSCRIBE_TOKEN_SECRETS,
+  });
 
   if (roles.includes('consumer')) {
     components.push(createKafkaConsumer(deps));
@@ -57,6 +61,8 @@ export function createRoleComponents(deps: RoleComponentDeps): Component[] {
       provider: createMailtrapProvider(deps.config),
       webAppUrl: deps.config.FRONTEND_BASE_URL,
       companyAddress: deps.config.COMPANY_ADDRESS,
+      unsubscribeTokens,
+      publicApiUrl: deps.config.PUBLIC_API_BASE_URL,
     });
 
     const worker = withPublisher(
@@ -82,10 +88,7 @@ export function createRoleComponents(deps: RoleComponentDeps): Component[] {
       db: deps.db,
       redis: deps.redis,
       publisher,
-      unsubscribeTokens: createUnsubscribeTokens({
-        keyId: deps.config.UNSUBSCRIBE_TOKEN_KEY_ID,
-        secrets: deps.config.UNSUBSCRIBE_TOKEN_SECRETS,
-      }),
+      unsubscribeTokens,
     });
 
     components.push(withPublisher(server, publisher));

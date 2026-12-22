@@ -9,6 +9,7 @@ import { createEmailSender } from './delivery/channels/email.js';
 import { createInAppSender } from './delivery/channels/in-app.js';
 import { createDeliveryWorker } from './delivery/worker.js';
 import { createUnreadCounter } from './features/inbox/unread-count.js';
+import { createUnsubscribeTokens } from './features/unsubscribe/token.js';
 import { createAuthClient } from './infrastructure/auth-client/client.js';
 import { createMailtrapProvider } from './infrastructure/email/mailtrap-provider.js';
 import { createRealtimePublisher, withPublisher } from './realtime/publisher.js';
@@ -81,6 +82,10 @@ export function createRoleComponents(deps: RoleComponentDeps): Component[] {
       db: deps.db,
       redis: deps.redis,
       publisher,
+      unsubscribeTokens: createUnsubscribeTokens({
+        keyId: deps.config.UNSUBSCRIBE_TOKEN_KEY_ID,
+        secrets: deps.config.UNSUBSCRIBE_TOKEN_SECRETS,
+      }),
     });
 
     components.push(withPublisher(server, publisher));

@@ -11,7 +11,7 @@ export interface DeliveryJob {
 
 export interface SendResult {
   providerMessageId?: string;
-  skipReason?: string; 
+  skipReason?: string;
 }
 
 export interface ChannelSender {

@@ -8,6 +8,8 @@ import type { FastifyBaseLogger } from 'fastify';
 
 import { InvalidCursorError, NotificationNotFoundError } from '../../features/inbox/errors.js';
 import { createUnreadCounter } from '../../features/inbox/unread-count.js';
+import { UnsubscribeTokenError, type UnsubscribeTokens } from '../../features/unsubscribe/token.js';
+import { MandatoryCategoryError } from '../../features/unsubscribe/unsubscribe.js';
 import type { DbClient } from '../../infrastructure/database/client.js';
 import type { RedisClient } from '../../infrastructure/redis/client.js';
 import type { RealtimePublisher } from '../../realtime/publisher.js';
@@ -21,6 +23,7 @@ export interface GrpcServerOptions {
   db: () => DbClient;
   redis: () => RedisClient;
   publisher: RealtimePublisher;
+  unsubscribeTokens: UnsubscribeTokens;
 }
 
 export interface GrpcServer extends Component {
@@ -42,6 +45,15 @@ function errorInterceptor(log: FastifyBaseLogger): Interceptor {
 
       if (error instanceof InvalidCursorError) {
         throw new ConnectError(error.message, Code.InvalidArgument);
+      }
+
+      if (error instanceof UnsubscribeTokenError) {
+        const code = error.problem === 'expired' ? Code.FailedPrecondition : Code.InvalidArgument;
+        throw new ConnectError(error.message, code);
+      }
+
+      if (error instanceof MandatoryCategoryError) {
+        throw new ConnectError(error.message, Code.PermissionDenied);
       }
 
       log.error({ err: error, procedure: request.url }, 'gRPC request failed');
@@ -67,6 +79,7 @@ export function createGrpcServer(options: GrpcServerOptions): GrpcServer {
           db: options.db,
           unreadCounter,
           publisher: options.publisher,
+          unsubscribeTokens: options.unsubscribeTokens,
           log,
         }),
       ),

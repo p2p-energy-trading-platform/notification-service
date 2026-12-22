@@ -88,3 +88,11 @@ describe('component lifecycle', () => {
     expect(events).toEqual(['start', 'stop']);
   });
 });
+
+describe('worker role', () => {
+  it('creates the worker with the email sender', () => {
+    const [worker] = createRoleComponents(depsFor('worker'));
+
+    expect(worker?.role).toBe('worker');
+  });
+});

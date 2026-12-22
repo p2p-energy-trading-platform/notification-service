@@ -9,7 +9,7 @@ import { unreadCountKey } from '../../src/features/inbox/unread-count.js';
 import { createRedisClient, type RedisClient } from '../../src/infrastructure/redis/client.js';
 import { USER_ID_HEADER } from '../../src/transport/grpc/caller.js';
 import { createGrpcServer, type GrpcServer } from '../../src/transport/grpc/server.js';
-import { testConfig } from '../fixtures/config.js';
+import { testConfig, testUnsubscribeTokens } from '../fixtures/config.js';
 import { BUYER, SELLER } from '../fixtures/events.js';
 import {
   startPostgres,
@@ -34,6 +34,7 @@ async function startServer(redisClient: RedisClient): Promise<GrpcServer> {
     db: () => pg.sql,
     redis: () => redisClient,
     publisher: { publish: async () => undefined },
+    unsubscribeTokens: testUnsubscribeTokens(),
   });
   await grpc.start();
   return grpc;

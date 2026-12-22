@@ -32,10 +32,22 @@ afterAll(async () => {
 
 afterEach(async () => {
   await Promise.all(running.splice(0).map((component) => component.stop()));
-  await pg.sql`TRUNCATE notifications, email_suppressions, notification_settings CASCADE`;
+  await pg.sql`
+    TRUNCATE notifications, email_suppressions, notification_settings, notification_preferences CASCADE
+  `;
 });
 
+async function setEmail(category: string, enabled: boolean): Promise<void> {
+  await pg.sql`
+    INSERT INTO notification_preferences (user_id, category, channel, enabled)
+    VALUES (${SELLER}, ${category}, 'email', ${enabled})
+    ON CONFLICT (user_id, category, channel) DO UPDATE SET enabled = ${enabled}
+  `;
+}
+
 async function seedNotification(category = 'trading'): Promise<string> {
+  await setEmail(category, true);
+
   const [row] = await pg.sql<{ id: string }[]>`
     INSERT INTO notifications (user_id, type, category, title, body, data, source_event_id, dedupe_key, occurred_at)
     VALUES (${SELLER}, 'trade.sold', ${category}, 'Energy sold', 'body',
@@ -128,6 +140,25 @@ describe('email sender (real PostgreSQL)', () => {
 
     await expect(sender.send(job(id))).resolves.toEqual({ skipReason });
     expect(provider.send).not.toHaveBeenCalled();
+  });
+
+  it('skips without asking Auth Service when the user turned these emails off after the job was made', async () => {
+    const id = await seedNotification();
+    await setEmail('trading', false);
+    const { sender, getUser, provider } = setup();
+
+    await expect(sender.send(job(id))).resolves.toEqual({ skipReason: 'preference_off' });
+    expect(getUser).not.toHaveBeenCalled();
+    expect(provider.send).not.toHaveBeenCalled();
+  });
+
+  it('still sends security emails when a preference row says off', async () => {
+    const id = await seedNotification('security');
+    await setEmail('security', false);
+    const { sender, provider } = setup();
+
+    await expect(sender.send(job(id))).resolves.toEqual({ providerMessageId: 'mailtrap-1' });
+    expect(provider.send).toHaveBeenCalledOnce();
   });
 
   it('skips an address on the suppression list', async () => {

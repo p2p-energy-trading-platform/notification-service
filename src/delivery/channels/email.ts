@@ -2,7 +2,7 @@ import type { DbClient } from '../../infrastructure/database/client.js';
 import type { AuthClient } from '../../infrastructure/auth-client/client.js';
 import type { EmailProvider } from '../../infrastructure/email/provider.js';
 import { loadRecipientSettings } from '../../features/notifications/recipient.js';
-import type { Category } from '../../features/preferences/defaults.js';
+import { type Category, isChannelEnabled } from '../../features/preferences/defaults.js';
 import { isEmailSuppressed } from '../../features/suppressions/suppressions.js';
 import { renderEmail, type RenderedEmail } from '../../templates/email/render.js';
 import { emailSkipReason } from '../email-policy.js';
@@ -70,6 +70,12 @@ export function createEmailSender(deps: EmailSenderDeps): ChannelSender {
     async send(job) {
       const sql = deps.db();
       const notification = await loadNotification(sql, job);
+      const settings = await loadRecipientSettings(sql, job.userId);
+
+      const target = { category: notification.category, channels: ['email'] as const };
+      if (!isChannelEnabled(target, 'email', settings.overrides)) {
+        return { skipReason: 'preference_off' };
+      }
 
       const user = await deps.auth.getUser(job.userId);
 
@@ -82,7 +88,7 @@ export function createEmailSender(deps: EmailSenderDeps): ChannelSender {
         return { skipReason: 'email_suppressed' };
       }
 
-      const email = await render(notification, await loadRecipientSettings(sql, job.userId));
+      const email = await render(notification, settings);
 
       const { messageId } = await deps.provider.send({
         to: user.name ? { email: user.email, name: user.name } : { email: user.email },

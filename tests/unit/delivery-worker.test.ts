@@ -58,6 +58,7 @@ function fakeQueue(jobs: DeliveryJob[]) {
       return jobs;
     }),
     markSent: vi.fn<DeliveryQueue['markSent']>(async () => undefined),
+    markSkipped: vi.fn<DeliveryQueue['markSkipped']>(async () => undefined),
     markRetry: vi.fn<DeliveryQueue['markRetry']>(async () => undefined),
     markFailed: vi.fn<DeliveryQueue['markFailed']>(async () => undefined),
   };
@@ -86,6 +87,14 @@ describe('createChannelWorker', () => {
 
     expect(queue.claim).toHaveBeenCalledWith('push', 10, 60);
     expect(queue.markSent).toHaveBeenCalledWith(job(), 'ticket-1');
+  });
+
+  it('marks a job skipped with its reason, without sending or retrying', async () => {
+    const queue = await runOnce(async () => ({ skipReason: 'email_unverified' }), [job()]);
+
+    expect(queue.markSkipped).toHaveBeenCalledWith(job(), 'email_unverified');
+    expect(queue.markSent).not.toHaveBeenCalled();
+    expect(queue.markRetry).not.toHaveBeenCalled();
   });
 
   it('retries a temporary error with backoff', async () => {

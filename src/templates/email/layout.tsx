@@ -20,7 +20,7 @@ export interface LayoutProps {
   preview: string;
   heading: string;
   manageUrl: string;
-  unsubscribe?: { url: string; label: string } | undefined; 
+  unsubscribe?: { url: string; label: string } | undefined;
   companyAddress: string;
   children: ReactNode;
 }

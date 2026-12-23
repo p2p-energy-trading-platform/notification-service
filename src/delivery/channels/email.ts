@@ -21,7 +21,7 @@ export interface EmailSenderDeps {
   webAppUrl: string;
   companyAddress: string;
   unsubscribeTokens: UnsubscribeTokens;
-  publicApiUrl: string; 
+  publicApiUrl: string;
 }
 
 export const UNSUBSCRIBE_PATH = '/api/v1/notifications/unsubscribe';

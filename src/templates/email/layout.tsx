@@ -20,6 +20,7 @@ export interface LayoutProps {
   preview: string;
   heading: string;
   manageUrl: string;
+  unsubscribe?: { url: string; label: string } | undefined;
   companyAddress: string;
   children: ReactNode;
 }
@@ -123,6 +124,17 @@ export function Layout(props: LayoutProps) {
                 >
                   Manage notifications
                 </Link>
+                {props.unsubscribe && (
+                  <>
+                    {' · '}
+                    <Link
+                      href={props.unsubscribe.url}
+                      style={{ color: theme.accent, textDecoration: 'underline' }}
+                    >
+                      {props.unsubscribe.label}
+                    </Link>
+                  </>
+                )}
               </Text>
               <Text className="gx-text-tertiary" style={{ ...footerText, margin: 0 }}>
                 GridX, {props.companyAddress}

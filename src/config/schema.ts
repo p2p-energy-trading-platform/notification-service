@@ -17,6 +17,36 @@ const serviceRolesFromEnv = z
   ])
   .pipe(z.array(z.enum(SERVICE_ROLES)).min(1, 'at least one role is required'));
 
+const MIN_SECRET_LENGTH = 32;
+
+// "key-1:secret1,key-2:secret2" -> { 'key-1': 'secret1', 'key-2': 'secret2' }
+const keyedSecretsFromEnv = z
+  .string()
+  .transform((value) =>
+    Object.fromEntries(
+      value
+        .split(',')
+        .map((entry) => entry.trim())
+        .filter(Boolean)
+        .map((entry) => {
+          const separator = entry.indexOf(':');
+          return separator === -1
+            ? [entry, '']
+            : [entry.slice(0, separator).trim(), entry.slice(separator + 1).trim()];
+        }),
+    ),
+  )
+  .pipe(
+    z
+      .record(
+        z.string().regex(/^[\w-]+$/, 'key IDs may only use letters, numbers, - and _'),
+        z
+          .string()
+          .min(MIN_SECRET_LENGTH, `each secret needs at least ${MIN_SECRET_LENGTH} characters`),
+      )
+      .refine((secrets) => Object.keys(secrets).length > 0, 'at least one key:secret is required'),
+  );
+
 const baseSchema = z.object({
   NODE_ENV: z.enum(['development', 'test', 'production']).default('development'),
 
@@ -61,16 +91,25 @@ const baseSchema = z.object({
   ),
 
   FRONTEND_BASE_URL: z.url({ protocol: /^https?$/ }),
+  PUBLIC_API_BASE_URL: z.url({ protocol: /^https?$/ }), // gateway, used for unsubscribe links
   COMPANY_ADDRESS: z.string().trim().min(1),
+
+  UNSUBSCRIBE_TOKEN_KEY_ID: z.string().min(1), // signs new unsubscribe links
+  UNSUBSCRIBE_TOKEN_SECRETS: keyedSecretsFromEnv, // checks them; old keys stay until their links expire
 
   SHUTDOWN_TIMEOUT_MS: z.coerce.number().int().positive().default(8000),
 
   LOG_LEVEL: z.enum(['fatal', 'error', 'warn', 'info', 'debug', 'trace']).default('info'),
 });
 
-export const envSchema = baseSchema.refine(
-  (env) => !env.MAILTRAP_SANDBOX || env.MAILTRAP_INBOX_ID !== undefined,
-  { path: ['MAILTRAP_INBOX_ID'], message: 'required when MAILTRAP_SANDBOX is true' },
-);
+export const envSchema = baseSchema
+  .refine((env) => !env.MAILTRAP_SANDBOX || env.MAILTRAP_INBOX_ID !== undefined, {
+    path: ['MAILTRAP_INBOX_ID'],
+    message: 'required when MAILTRAP_SANDBOX is true',
+  })
+  .refine((env) => Object.hasOwn(env.UNSUBSCRIBE_TOKEN_SECRETS, env.UNSUBSCRIBE_TOKEN_KEY_ID), {
+    path: ['UNSUBSCRIBE_TOKEN_KEY_ID'],
+    message: 'must be one of the keys in UNSUBSCRIBE_TOKEN_SECRETS',
+  });
 
 export type Env = z.infer<typeof envSchema>;

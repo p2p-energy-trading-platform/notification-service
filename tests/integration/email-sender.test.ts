@@ -9,7 +9,7 @@ import { createDeliveryWorker } from '../../src/delivery/worker.js';
 import type { AuthUser } from '../../src/infrastructure/auth-client/client.js';
 import type { EmailMessage, EmailProvider } from '../../src/infrastructure/email/provider.js';
 import type { Component } from '../../src/roles.js';
-import { testConfig } from '../fixtures/config.js';
+import { testConfig, testUnsubscribeTokens } from '../fixtures/config.js';
 import { SELLER } from '../fixtures/events.js';
 import { samples } from '../fixtures/notification-samples.js';
 import { startPostgres, type TestPostgres } from './support/containers.js';
@@ -32,10 +32,22 @@ afterAll(async () => {
 
 afterEach(async () => {
   await Promise.all(running.splice(0).map((component) => component.stop()));
-  await pg.sql`TRUNCATE notifications, email_suppressions, notification_settings CASCADE`;
+  await pg.sql`
+    TRUNCATE notifications, email_suppressions, notification_settings, notification_preferences CASCADE
+  `;
 });
 
+async function setEmail(category: string, enabled: boolean): Promise<void> {
+  await pg.sql`
+    INSERT INTO notification_preferences (user_id, category, channel, enabled)
+    VALUES (${SELLER}, ${category}, 'email', ${enabled})
+    ON CONFLICT (user_id, category, channel) DO UPDATE SET enabled = ${enabled}
+  `;
+}
+
 async function seedNotification(category = 'trading'): Promise<string> {
+  await setEmail(category, true);
+
   const [row] = await pg.sql<{ id: string }[]>`
     INSERT INTO notifications (user_id, type, category, title, body, data, source_event_id, dedupe_key, occurred_at)
     VALUES (${SELLER}, 'trade.sold', ${category}, 'Energy sold', 'body',
@@ -75,6 +87,8 @@ function setup(user: AuthUser | (() => Promise<AuthUser>) = ACTIVE) {
     provider,
     webAppUrl: 'https://app.gridx.example',
     companyAddress: '1 Test Street, Test City',
+    unsubscribeTokens: testUnsubscribeTokens(),
+    publicApiUrl: 'https://api.gridx.example',
   });
 
   return { sender, sent, getUser, provider };
@@ -94,9 +108,40 @@ describe('email sender (real PostgreSQL)', () => {
       subject: 'You sold 5 kWh on GridX',
       headers: { 'X-GridX-Delivery-Id': 'delivery-1' },
     });
-    expect(Object.keys(sent[0]!.headers!)).toEqual(['X-GridX-Delivery-Id']);
     expect(sent[0]!.html).toContain('https://app.gridx.example/history/trades');
     expect(sent[0]!.text).toContain('You sold 5 kWh');
+  });
+
+  it('adds one-click unsubscribe headers and a footer link with a token for this user and category', async () => {
+    const id = await seedNotification();
+    const { sender, sent } = setup();
+
+    await sender.send(job(id));
+
+    const headers = sent[0]!.headers!;
+    const link = /^<(.+)>$/.exec(headers['List-Unsubscribe']!)?.[1];
+    expect(headers['List-Unsubscribe-Post']).toBe('List-Unsubscribe=One-Click');
+    expect(link).toMatch(
+      /^https:\/\/api\.gridx\.example\/api\/v1\/notifications\/unsubscribe\?token=/,
+    );
+
+    const token = new URL(link!).searchParams.get('token')!;
+    expect(testUnsubscribeTokens().verify(token)).toEqual({ userId: SELLER, category: 'trading' });
+
+    expect(sent[0]!.html).toContain(link!.replaceAll('&', '&amp;'));
+    expect(sent[0]!.html).toContain('Unsubscribe from trading emails');
+    expect(sent[0]!.text).toContain('Unsubscribe from trading emails');
+  });
+
+  it('gives security emails no unsubscribe headers and no footer link', async () => {
+    const id = await seedNotification('security');
+    const { sender, sent } = setup();
+
+    await sender.send(job(id));
+
+    expect(Object.keys(sent[0]!.headers!)).toEqual(['X-GridX-Delivery-Id']);
+    expect(sent[0]!.html).not.toContain('/notifications/unsubscribe');
+    expect(sent[0]!.text).not.toContain('Unsubscribe');
   });
 
   it('leaves out the name when the user has none', async () => {
@@ -128,6 +173,25 @@ describe('email sender (real PostgreSQL)', () => {
 
     await expect(sender.send(job(id))).resolves.toEqual({ skipReason });
     expect(provider.send).not.toHaveBeenCalled();
+  });
+
+  it('skips without asking Auth Service when the user turned these emails off after the job was made', async () => {
+    const id = await seedNotification();
+    await setEmail('trading', false);
+    const { sender, getUser, provider } = setup();
+
+    await expect(sender.send(job(id))).resolves.toEqual({ skipReason: 'preference_off' });
+    expect(getUser).not.toHaveBeenCalled();
+    expect(provider.send).not.toHaveBeenCalled();
+  });
+
+  it('still sends security emails when a preference row says off', async () => {
+    const id = await seedNotification('security');
+    await setEmail('security', false);
+    const { sender, provider } = setup();
+
+    await expect(sender.send(job(id))).resolves.toEqual({ providerMessageId: 'mailtrap-1' });
+    expect(provider.send).toHaveBeenCalledOnce();
   });
 
   it('skips an address on the suppression list', async () => {
@@ -197,6 +261,8 @@ describe('email sender (real PostgreSQL)', () => {
       },
       webAppUrl: 'https://app.gridx.example',
       companyAddress: '1 Test Street, Test City',
+      unsubscribeTokens: testUnsubscribeTokens(),
+      publicApiUrl: 'https://api.gridx.example',
     });
     const inApp: ChannelSender = { channel: 'in_app', send: async () => ({}) };
 

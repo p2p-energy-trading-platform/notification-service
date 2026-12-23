@@ -237,7 +237,33 @@ After a change you meant to make, update the snapshots and check the diff:
 npx vitest run tests/unit/email-templates.test.ts -u
 ```
 
-## 11. Commit messages
+## 11. Unsubscribe link secret
+
+Unsubscribe links in emails are signed with a secret, so nobody can unsubscribe someone else.
+Every environment needs its own secret. Make one with:
+
+```bash
+openssl rand -base64 32
+```
+
+Put it in `.env`:
+
+```bash
+UNSUBSCRIBE_TOKEN_KEY_ID=dev-1
+UNSUBSCRIBE_TOKEN_SECRETS=dev-1:<the secret>
+```
+
+To change the secret, add the new one with a new key ID and point `UNSUBSCRIBE_TOKEN_KEY_ID` at it:
+
+```bash
+UNSUBSCRIBE_TOKEN_KEY_ID=dev-2
+UNSUBSCRIBE_TOKEN_SECRETS=dev-1:<old secret>,dev-2:<new secret>
+```
+
+Remove the old key 60 days later, when its links have expired. If a secret leaked, remove it at once:
+its links stop working, and users can still change their email settings in the app.
+
+## 12. Commit messages
 
 Commit messages are checked by commitlint (Husky `commit-msg` hook). Use Conventional Commits:
 

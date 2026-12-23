@@ -14,7 +14,7 @@ import {
   MAX_MARK_AS_READ_IDS,
   pageSize,
 } from '../../src/transport/grpc/notification-service.js';
-import { testConfig } from '../fixtures/config.js';
+import { testConfig, testUnsubscribeTokens } from '../fixtures/config.js';
 
 const log = buildApp({ config: testConfig(), components: [], registerInfrastructure: false }).log;
 
@@ -73,6 +73,7 @@ describe('notification service request checks', () => {
           db: noDatabase,
           unreadCounter,
           publisher: { publish: async () => undefined },
+          unsubscribeTokens: testUnsubscribeTokens(),
           log,
         }),
       ),

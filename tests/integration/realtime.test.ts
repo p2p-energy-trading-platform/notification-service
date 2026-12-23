@@ -20,7 +20,7 @@ import { createRealtimePublisher, withPublisher } from '../../src/realtime/publi
 import { type Component, createRoleComponents } from '../../src/roles.js';
 import { USER_ID_HEADER } from '../../src/transport/grpc/caller.js';
 import { createGrpcServer } from '../../src/transport/grpc/server.js';
-import { testConfig } from '../fixtures/config.js';
+import { testConfig, testUnsubscribeTokens } from '../fixtures/config.js';
 import { BUYER } from '../fixtures/events.js';
 import {
   startKafka,
@@ -140,6 +140,7 @@ async function startApi(brokers = kafka.brokers) {
     db: () => pg.sql,
     redis: () => redis,
     publisher,
+    unsubscribeTokens: testUnsubscribeTokens(),
   });
   const component = withPublisher(server, publisher);
   running.push(component);

@@ -9,6 +9,7 @@ import { createEmailSender } from './delivery/channels/email.js';
 import { createInAppSender } from './delivery/channels/in-app.js';
 import { createDeliveryWorker } from './delivery/worker.js';
 import { createUnreadCounter } from './features/inbox/unread-count.js';
+import { createUnsubscribeTokens } from './features/unsubscribe/token.js';
 import { createAuthClient } from './infrastructure/auth-client/client.js';
 import { createMailtrapProvider } from './infrastructure/email/mailtrap-provider.js';
 import { createRealtimePublisher, withPublisher } from './realtime/publisher.js';
@@ -36,6 +37,10 @@ export interface RoleComponentDeps {
 export function createRoleComponents(deps: RoleComponentDeps): Component[] {
   const roles = deps.config.SERVICE_ROLES;
   const components: Component[] = [];
+  const unsubscribeTokens = createUnsubscribeTokens({
+    keyId: deps.config.UNSUBSCRIBE_TOKEN_KEY_ID,
+    secrets: deps.config.UNSUBSCRIBE_TOKEN_SECRETS,
+  });
 
   if (roles.includes('consumer')) {
     components.push(createKafkaConsumer(deps));
@@ -56,6 +61,8 @@ export function createRoleComponents(deps: RoleComponentDeps): Component[] {
       provider: createMailtrapProvider(deps.config),
       webAppUrl: deps.config.FRONTEND_BASE_URL,
       companyAddress: deps.config.COMPANY_ADDRESS,
+      unsubscribeTokens,
+      publicApiUrl: deps.config.PUBLIC_API_BASE_URL,
     });
 
     const worker = withPublisher(
@@ -81,6 +88,7 @@ export function createRoleComponents(deps: RoleComponentDeps): Component[] {
       db: deps.db,
       redis: deps.redis,
       publisher,
+      unsubscribeTokens,
     });
 
     components.push(withPublisher(server, publisher));

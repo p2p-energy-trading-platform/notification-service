@@ -9,6 +9,7 @@ export interface NotificationEmailProps {
   locale: string;
   buttonUrl: string;
   manageUrl: string;
+  unsubscribe?: { url: string; label: string } | undefined;
   companyAddress: string;
 }
 

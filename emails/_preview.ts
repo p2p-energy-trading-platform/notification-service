@@ -6,5 +6,6 @@ export function previewEmail(type: string) {
   return createEmail(type, samples[type], {
     webAppUrl: 'http://localhost:3000',
     companyAddress: '[company address]',
+    unsubscribeUrl: 'http://localhost:8000/api/v1/notifications/unsubscribe?token=preview',
   }).element;
 }

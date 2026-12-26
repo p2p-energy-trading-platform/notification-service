@@ -2,12 +2,18 @@ import { timestampDate } from '@bufbuild/protobuf/wkt';
 import { Code, ConnectError, type ServiceImpl } from '@connectrpc/connect';
 import {
   NotificationService,
+  Platform,
   type RealtimeUserEvent,
 } from '@p2p-energy-trading-platform/typescript-sdk/gen/gridx/notification/v1/notification_pb';
 import type { FastifyBaseLogger } from 'fastify';
 import { z } from 'zod';
 
 import type { DbClient } from '../../infrastructure/database/client.js';
+import {
+  type Platform as DevicePlatform,
+  registerPushToken,
+  unregisterPushToken,
+} from '../../features/devices/push-tokens.js';
 import { decodeCursor, encodeCursor } from '../../features/inbox/cursor.js';
 import {
   archiveNotification,
@@ -45,6 +51,21 @@ function invalidArgument(message: string): ConnectError {
   return new ConnectError(message, Code.InvalidArgument);
 }
 
+const PLATFORMS: Partial<Record<Platform, DevicePlatform>> = {
+  [Platform.IOS]: 'ios',
+  [Platform.ANDROID]: 'android',
+};
+
+function devicePlatform(platform: Platform): DevicePlatform {
+  const value = PLATFORMS[platform];
+
+  if (!value) {
+    throw invalidArgument('platform must be IOS or ANDROID');
+  }
+
+  return value;
+}
+
 function notificationIds(ids: string[]): string[] {
   if (ids.length > MAX_MARK_AS_READ_IDS) {
     throw invalidArgument(`at most ${MAX_MARK_AS_READ_IDS} notification_ids are allowed`);
@@ -57,7 +78,7 @@ function notificationIds(ids: string[]): string[] {
   return [...new Set(ids)];
 }
 
-// Inbox RPCs. user_id always comes from the gateway, never from the request.
+// Inbox and device RPCs. user_id always comes from the gateway, never from the request.
 export function createNotificationService(
   deps: NotificationServiceDeps,
 ): Partial<ServiceImpl<typeof NotificationService>> {
@@ -133,6 +154,32 @@ export function createNotificationService(
 
       await archiveNotification(db(), userId, request.notificationId);
       await unreadCounter.refresh(userId); // an archived item no longer counts as unread
+
+      return {};
+    },
+
+    async registerPushToken(request, context) {
+      const userId = callerUserId(context);
+
+      await registerPushToken(db(), userId, {
+        installationId: request.installationId,
+        expoToken: request.expoToken,
+        platform: devicePlatform(request.platform),
+        appVersion: request.appVersion,
+        deviceName: request.deviceName,
+      });
+
+      return {};
+    },
+
+    async unregisterPushToken(request, context) {
+      const userId = callerUserId(context);
+
+      if (!request.installationId.trim()) {
+        throw invalidArgument('installation_id is required');
+      }
+
+      await unregisterPushToken(db(), userId, request.installationId.trim());
 
       return {};
     },

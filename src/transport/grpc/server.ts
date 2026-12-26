@@ -5,6 +5,7 @@ import { Code, ConnectError, type Interceptor } from '@connectrpc/connect';
 import { connectNodeAdapter } from '@connectrpc/connect-node';
 import { NotificationService } from '@p2p-energy-trading-platform/typescript-sdk/gen/gridx/notification/v1/notification_pb';
 import type { FastifyBaseLogger } from 'fastify';
+import { z } from 'zod';
 
 import { InvalidCursorError, NotificationNotFoundError } from '../../features/inbox/errors.js';
 import { createUnreadCounter } from '../../features/inbox/unread-count.js';
@@ -41,6 +42,10 @@ function errorInterceptor(log: FastifyBaseLogger): Interceptor {
 
       if (error instanceof NotificationNotFoundError) {
         throw new ConnectError(error.message, Code.NotFound);
+      }
+
+      if (error instanceof z.ZodError) {
+        throw new ConnectError(z.prettifyError(error), Code.InvalidArgument); // e.g. '✖ must be an Expo push token → at expoToken'
       }
 
       if (error instanceof InvalidCursorError) {

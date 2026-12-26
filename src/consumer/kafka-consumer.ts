@@ -1,4 +1,4 @@
-import { CODES, KafkaJS } from '@confluentinc/kafka-javascript';
+import kafkaJavascript, { KafkaJS } from '@confluentinc/kafka-javascript';
 import type { FastifyBaseLogger } from 'fastify';
 
 import type { AppConfig } from '../config/types.js';
@@ -12,6 +12,8 @@ import type { HandlerRegistry } from './handlers/types.js';
 import { createRecordProcessor } from './processor.js';
 import { RetryBackoff } from './retry-backoff.js';
 import type { ConsumedRecord } from './types.js';
+
+const { CODES } = kafkaJavascript;
 
 const PARTITIONS_CONSUMED_CONCURRENTLY = 4;
 

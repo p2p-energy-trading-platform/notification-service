@@ -10,7 +10,7 @@ export const HIGH_PRIORITY_FROM = 40; // trades (50) and order results (40) wake
 const MAX_COLLAPSE_ID_LENGTH = 64; // Apple's limit
 
 export interface PushNotification {
-  type: string; 
+  type: string;
   data: Record<string, unknown>;
 }
 

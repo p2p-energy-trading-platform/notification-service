@@ -15,7 +15,7 @@ type ExpoClient = Pick<
 export interface ExpoPushProviderOptions {
   accessToken: string;
   limiter: PushRateLimiter;
-  expo?: ExpoClient; 
+  expo?: ExpoClient;
 }
 
 function statusCode(error: unknown): number | undefined {

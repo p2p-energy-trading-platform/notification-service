@@ -18,7 +18,7 @@ return 0
 `;
 
 export interface PushRateLimiter {
-  acquire(count: number): Promise<void>; 
+  acquire(count: number): Promise<void>;
 }
 
 export interface PushRateLimiterOptions {

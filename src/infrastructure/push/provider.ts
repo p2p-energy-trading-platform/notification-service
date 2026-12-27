@@ -20,6 +20,6 @@ export type PushReceipt =
   | { status: 'error'; message: string; error?: PushErrorName };
 
 export interface PushProvider {
-  send(messages: PushMessage[]): Promise<PushTicket[]>; 
-  getReceipts(ticketIds: string[]): Promise<Map<string, PushReceipt>>; 
+  send(messages: PushMessage[]): Promise<PushTicket[]>;
+  getReceipts(ticketIds: string[]): Promise<Map<string, PushReceipt>>;
 }

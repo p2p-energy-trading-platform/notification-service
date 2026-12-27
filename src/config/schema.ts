@@ -90,8 +90,8 @@ const baseSchema = z.object({
     z.coerce.number().int().positive().optional(),
   ),
 
-  EXPO_ACCESS_TOKEN: z.string().min(1), 
-  PUSH_MAX_PER_SECOND: z.coerce.number().int().min(100).max(600).default(500), 
+  EXPO_ACCESS_TOKEN: z.string().min(1),
+  PUSH_MAX_PER_SECOND: z.coerce.number().int().min(100).max(600).default(500),
 
   FRONTEND_BASE_URL: z.url({ protocol: /^https?$/ }),
   PUBLIC_API_BASE_URL: z.url({ protocol: /^https?$/ }), // gateway, used for unsubscribe links

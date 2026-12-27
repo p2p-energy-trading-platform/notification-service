@@ -12,7 +12,10 @@ import { buildPushMessages } from './push-message.js';
 export const RECEIPT_DELAY_MINUTES = 15; // Expo has the receipt about 15 minutes after the ticket
 
 // Our Apple or Google setup in Expo is wrong. Retrying won't help; a person has to fix it.
-const SETUP_ERRORS = new Set(['InvalidCredentials', 'MismatchSenderId']);
+export const SETUP_ERRORS: ReadonlySet<string> = new Set([
+  'InvalidCredentials',
+  'MismatchSenderId',
+]);
 
 export interface PushSenderDeps {
   db: () => DbClient;

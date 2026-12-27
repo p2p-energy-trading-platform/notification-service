@@ -4,7 +4,11 @@ import { afterAll, afterEach, beforeAll, describe, expect, it, vi } from 'vitest
 import { buildApp } from '../../src/app.js';
 import { DeliveryError } from '../../src/delivery/errors.js';
 import type { PushProvider, PushReceipt } from '../../src/infrastructure/push/provider.js';
-import { checkPushReceipts, createPushReceiptJob } from '../../src/jobs/push-receipts.js';
+import {
+  checkAllDueReceipts,
+  checkPushReceipts,
+  createPushReceiptJob,
+} from '../../src/jobs/push-receipts.js';
 import { testConfig } from '../fixtures/config.js';
 import { SELLER } from '../fixtures/events.js';
 import { samples } from '../fixtures/notification-samples.js';
@@ -75,6 +79,13 @@ function fakeExpo(receipts: Record<string, PushReceipt>) {
 }
 
 const check = (provider: PushProvider) => checkPushReceipts({ db: () => pg.sql, provider, log });
+
+const okFor = (ids: string[]) =>
+  Object.fromEntries(ids.map((id) => [id, { status: 'ok' } as const]));
+
+async function seedTickets(ids: string[]) {
+  for (const id of ids) await seedTicket(id);
+}
 
 async function waitingTickets(): Promise<string[]> {
   const rows = await pg.sql<{ ticketId: string }[]>`
@@ -178,6 +189,11 @@ describe('push receipt check (real PostgreSQL)', () => {
 
     expect(await check(provider)).toMatchObject({ checked: 0, waiting: 1 });
     expect(await waitingTickets()).toEqual(['ticket-slow']);
+
+    const [row] = await pg.sql<{ later: boolean }[]>`
+      SELECT check_after > now() + interval '4 minutes' AS later FROM push_receipts_pending
+    `;
+    expect(row!.later).toBe(true); // moved to the next run
   });
 
   it('gives up on a ticket that is a day old without a receipt', async () => {
@@ -222,6 +238,40 @@ describe('push receipt check (real PostgreSQL)', () => {
 
     release();
     await expect(first).resolves.toMatchObject({ checked: 1 });
+  });
+
+  it('checks batch after batch until nothing is due', async () => {
+    const ids = ['t1', 't2', 't3', 't4', 't5'];
+    await seedTickets(ids);
+    const { provider, getReceipts } = fakeExpo(okFor(ids));
+
+    const result = await checkAllDueReceipts({ db: () => pg.sql, provider, log, batchSize: 2 });
+
+    expect(result).toMatchObject({ checked: 5, more: false });
+    expect(getReceipts).toHaveBeenCalledTimes(3); // 2 + 2 + 1
+    expect(await waitingTickets()).toEqual([]);
+  });
+
+  it('does not ask twice in one run for a receipt that is not ready', async () => {
+    await seedTickets(['t1', 't2', 't3']);
+    const { provider, getReceipts } = fakeExpo({});
+
+    const result = await checkAllDueReceipts({ db: () => pg.sql, provider, log, batchSize: 2 });
+
+    expect(result).toMatchObject({ checked: 0, waiting: 3 });
+    expect(getReceipts).toHaveBeenCalledTimes(2); // 2 + 1, then nothing is due
+    expect(await waitingTickets()).toEqual(['t1', 't2', 't3']);
+  });
+
+  it('stops when the time is up and leaves the rest for the next run', async () => {
+    const ids = ['t1', 't2', 't3', 't4', 't5'];
+    await seedTickets(ids);
+    const { provider, getReceipts } = fakeExpo(okFor(ids));
+
+    await checkAllDueReceipts({ db: () => pg.sql, provider, log, batchSize: 2, maxRunMs: 0 });
+
+    expect(getReceipts).toHaveBeenCalledTimes(1);
+    expect(await waitingTickets()).toHaveLength(3);
   });
 
   it('runs on a timer and stops cleanly', async () => {

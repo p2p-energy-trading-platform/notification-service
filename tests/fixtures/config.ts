@@ -15,6 +15,7 @@ export const testEnv = {
   MAILTRAP_API_KEY: 'test-key',
   MAILTRAP_FROM_EMAIL: 'noreply@gridx.example',
   MAILTRAP_INBOX_ID: '1',
+  EXPO_ACCESS_TOKEN: 'test-expo-token',
   FRONTEND_BASE_URL: 'https://app.gridx.example',
   PUBLIC_API_BASE_URL: 'https://api.gridx.example',
   COMPANY_ADDRESS: '1 Test Street, Test City',

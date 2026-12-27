@@ -44,6 +44,8 @@ describe('parseConfig', () => {
       MAILTRAP_FROM_NAME: 'GridX',
       MAILTRAP_SANDBOX: true,
       MAILTRAP_INBOX_ID: 1,
+      EXPO_ACCESS_TOKEN: 'test-expo-token',
+      PUSH_MAX_PER_SECOND: 500,
       FRONTEND_BASE_URL: 'https://app.gridx.example',
       PUBLIC_API_BASE_URL: 'https://api.gridx.example',
       COMPANY_ADDRESS: '1 Test Street, Test City',
@@ -101,6 +103,7 @@ describe('parseConfig', () => {
       'AUTH_SERVICE_GRPC_URL',
       'COMPANY_ADDRESS',
       'DATABASE_URL',
+      'EXPO_ACCESS_TOKEN',
       'FRONTEND_BASE_URL',
       'MAILTRAP_API_KEY',
       'MAILTRAP_FROM_EMAIL',
@@ -109,6 +112,12 @@ describe('parseConfig', () => {
       'UNSUBSCRIBE_TOKEN_KEY_ID',
       'UNSUBSCRIBE_TOKEN_SECRETS',
     ]);
+  });
+
+  it.each(['99', '601', 'fast'])('rejects PUSH_MAX_PER_SECOND=%s', (value) => {
+    expect(() => parseConfig({ ...testEnv, PUSH_MAX_PER_SECOND: value })).toThrow(
+      /PUSH_MAX_PER_SECOND/,
+    );
   });
 
   it.each([undefined, ''])('requires an inbox ID in sandbox mode (%j)', (inboxId) => {

@@ -7,6 +7,7 @@ import { eventProcessingRetriesTotal, eventsConsumedTotal } from '../observabili
 import type { Component } from '../roles.js';
 import { createDecoders } from './decoders.js';
 import { type DlqPublisher, toDlqMessage } from './dlq.js';
+import type { SettingsLoader } from '../features/notifications/recipient.js';
 import { createHandlers } from './handlers/index.js';
 import type { HandlerRegistry } from './handlers/types.js';
 import { createRecordProcessor } from './processor.js';
@@ -22,6 +23,7 @@ export interface KafkaConsumerOptions {
   log: FastifyBaseLogger;
   db: () => DbClient;
   handlers?: HandlerRegistry;
+  loadSettings?: SettingsLoader;
 }
 
 function toRecord(topic: string, partition: number, message: KafkaJS.KafkaMessage): ConsumedRecord {
@@ -88,7 +90,7 @@ export function createKafkaConsumer(options: KafkaConsumerOptions): Component {
   const processRecord = createRecordProcessor({
     db: options.db,
     decoders: createDecoders(config),
-    handlers: options.handlers ?? createHandlers(),
+    handlers: options.handlers ?? createHandlers(options.loadSettings),
     dlq,
   });
 

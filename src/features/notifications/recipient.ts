@@ -8,10 +8,12 @@ export interface RecipientSettings {
   timeZone?: string;
 }
 
-export async function loadRecipientSettings(
+export type SettingsLoader = (
   sql: postgres.Sql | postgres.TransactionSql,
   userId: string,
-): Promise<RecipientSettings> {
+) => Promise<RecipientSettings>;
+
+export const loadRecipientSettings: SettingsLoader = async (sql, userId) => {
   const overrides = await sql<PreferenceOverride[]>`
     SELECT category, channel, enabled
     FROM notification_preferences
@@ -25,4 +27,4 @@ export async function loadRecipientSettings(
   `;
 
   return { overrides: [...overrides], ...settings };
-}
+};

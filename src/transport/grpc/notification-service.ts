@@ -24,6 +24,9 @@ import {
 import { toProto } from '../../features/inbox/proto.js';
 import type { UnreadCounter } from '../../features/inbox/unread-count.js';
 import type { UnsubscribeTokens } from '../../features/unsubscribe/token.js';
+import type { PreferenceCache } from '../../features/preferences/cache.js';
+import { getPreferences, updatePreferences } from '../../features/preferences/preferences.js';
+import * as preferencesProto from '../../features/preferences/proto.js';
 import { unsubscribeByToken } from '../../features/unsubscribe/unsubscribe.js';
 import { notificationAllRead, notificationRead } from '../../realtime/events.js';
 import type { RealtimePublisher } from '../../realtime/publisher.js';
@@ -38,6 +41,7 @@ export interface NotificationServiceDeps {
   unreadCounter: UnreadCounter;
   publisher: RealtimePublisher;
   unsubscribeTokens: UnsubscribeTokens;
+  preferenceCache?: PreferenceCache;
   log: FastifyBaseLogger;
 }
 
@@ -82,7 +86,7 @@ function notificationIds(ids: string[]): string[] {
 export function createNotificationService(
   deps: NotificationServiceDeps,
 ): Partial<ServiceImpl<typeof NotificationService>> {
-  const { db, unreadCounter, publisher, unsubscribeTokens, log } = deps;
+  const { db, unreadCounter, publisher, unsubscribeTokens, preferenceCache, log } = deps;
 
   // Not awaited: the items are already read, so a Kafka problem must not slow or fail the call.
   function publish(event: RealtimeUserEvent): void {
@@ -184,8 +188,29 @@ export function createNotificationService(
       return {};
     },
 
+    async getPreferences(_request, context) {
+      const userId = callerUserId(context);
+      const grid = await getPreferences(db(), userId);
+
+      return { preferences: preferencesProto.toProto(grid) };
+    },
+
+    async updatePreferences(request, context) {
+      const userId = callerUserId(context);
+      const grid = await updatePreferences(
+        db(),
+        userId,
+        preferencesProto.fromProto(request),
+        preferenceCache,
+      );
+
+      return { preferences: preferencesProto.toProto(grid) };
+    },
+
     async unsubscribeByToken(request) {
-      return { category: await unsubscribeByToken(db(), unsubscribeTokens, request.token) };
+      return {
+        category: await unsubscribeByToken(db(), unsubscribeTokens, request.token, preferenceCache),
+      };
     },
   };
 }

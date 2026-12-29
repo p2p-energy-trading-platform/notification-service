@@ -2,6 +2,7 @@ import type postgres from 'postgres';
 import { z } from 'zod';
 
 import type { DbClient } from '../../infrastructure/database/client.js';
+import type { PreferenceCache } from './cache.js';
 import { DEFAULT_LOCALE, DEFAULT_TIME_ZONE } from '../../templates/format.js';
 import {
   CATEGORIES,
@@ -174,15 +175,15 @@ export async function getPreferences(sql: Sql, userId: string): Promise<Preferen
   return buildPreferenceGrid(overrides, settings);
 }
 
-// Saves only what differs from the defaults, then returns the new grid.
 export async function updatePreferences(
   sql: DbClient,
   userId: string,
   input: UpdatePreferencesInput,
+  cache?: Pick<PreferenceCache, 'clear'>,
 ): Promise<PreferenceGrid> {
   const update = updatePreferencesSchema.parse(input);
 
-  return sql.begin(async (tx) => {
+  const grid = await sql.begin(async (tx) => {
     for (const { category, channel, enabled } of update.preferences) {
       if (enabled === DEFAULT_CHANNELS[category][channel]) {
         await tx`
@@ -198,7 +199,6 @@ export async function updatePreferences(
       }
     }
 
-    // Only the fields that were sent; '' clears quiet hours.
     const settings = {
       ...(update.locale !== undefined && { locale: update.locale }),
       ...(update.timeZone !== undefined && { time_zone: update.timeZone }),
@@ -216,4 +216,7 @@ export async function updatePreferences(
 
     return getPreferences(tx, userId);
   });
+
+  await cache?.clear(userId); // after commit, so nobody caches the old values again
+  return grid;
 }

@@ -11,11 +11,11 @@ import { InvalidCursorError, NotificationNotFoundError } from '../../features/in
 import { createUnreadCounter } from '../../features/inbox/unread-count.js';
 import { UnsubscribeTokenError, type UnsubscribeTokens } from '../../features/unsubscribe/token.js';
 import { MandatoryCategoryError } from '../../features/unsubscribe/unsubscribe.js';
+import type { PreferenceCache } from '../../features/preferences/cache.js';
 import type { DbClient } from '../../infrastructure/database/client.js';
 import type { RedisClient } from '../../infrastructure/redis/client.js';
 import type { RealtimePublisher } from '../../realtime/publisher.js';
 import type { Component } from '../../roles.js';
-import { createPreferenceCache } from '../../features/preferences/cache.js';
 import { createNotificationService } from './notification-service.js';
 
 export interface GrpcServerOptions {
@@ -26,6 +26,7 @@ export interface GrpcServerOptions {
   redis: () => RedisClient;
   publisher: RealtimePublisher;
   unsubscribeTokens: UnsubscribeTokens;
+  preferenceCache?: PreferenceCache;
 }
 
 export interface GrpcServer extends Component {
@@ -73,8 +74,6 @@ export function createGrpcServer(options: GrpcServerOptions): GrpcServer {
 
   const unreadCounter = createUnreadCounter(options);
 
-  const preferenceCache = createPreferenceCache({ redis: options.redis, log });
-
   const handler = connectNodeAdapter({
     grpc: true,
     grpcWeb: false,
@@ -88,7 +87,7 @@ export function createGrpcServer(options: GrpcServerOptions): GrpcServer {
           unreadCounter,
           publisher: options.publisher,
           unsubscribeTokens: options.unsubscribeTokens,
-          preferenceCache,
+          ...(options.preferenceCache && { preferenceCache: options.preferenceCache }),
           log,
         }),
       ),

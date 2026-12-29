@@ -117,6 +117,7 @@ export function createRoleComponents(deps: RoleComponentDeps): Component[] {
       redis: deps.redis,
       publisher,
       unsubscribeTokens,
+      preferenceCache: preferences,
     });
 
     components.push(withPublisher(server, publisher));

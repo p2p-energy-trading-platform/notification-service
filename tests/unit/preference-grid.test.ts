@@ -36,7 +36,7 @@ describe('buildPreferenceGrid', () => {
 
     expect(cell(grid, 'trading', 'email')).toMatchObject({ enabled: true, locked: false });
     expect(cell(grid, 'device_alerts', 'push')).toMatchObject({ enabled: false });
-    expect(cell(grid, 'trading', 'push')).toMatchObject({ enabled: true }); // untouched default
+    expect(cell(grid, 'trading', 'push')).toMatchObject({ enabled: true });
   });
 
   it('keeps security on and locked, even with an old saved change', () => {

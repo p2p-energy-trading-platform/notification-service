@@ -65,7 +65,7 @@ describe('preferences (real PostgreSQL)', () => {
       preferences: [{ category: 'trading', channel: 'email', enabled: true }],
     });
     await updatePreferences(pg.sql, SELLER, {
-      preferences: [{ category: 'trading', channel: 'email', enabled: false }], // default
+      preferences: [{ category: 'trading', channel: 'email', enabled: false }],
     });
 
     expect(await savedRows()).toEqual([]);
@@ -73,7 +73,7 @@ describe('preferences (real PostgreSQL)', () => {
 
   it('does not save a value that equals the default', async () => {
     await updatePreferences(pg.sql, SELLER, {
-      preferences: [{ category: 'trading', channel: 'push', enabled: true }], // already on
+      preferences: [{ category: 'trading', channel: 'push', enabled: true }],
     });
 
     expect(await savedRows()).toEqual([]);

@@ -35,9 +35,9 @@ export function fromProto(request: UpdatePreferencesRequest): UpdatePreferencesI
       channel: FROM_PROTO[item.channel] ?? (`channel ${item.channel}` as Channel),
       enabled: item.enabled,
     })),
-    locale: request.locale, 
+    locale: request.locale,
     timeZone: request.timeZone,
-    quietHoursFrom: request.quietHoursFrom, 
+    quietHoursFrom: request.quietHoursFrom,
     quietHoursTo: request.quietHoursTo,
   };
 }

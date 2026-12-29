@@ -15,6 +15,7 @@ import type { DbClient } from '../../infrastructure/database/client.js';
 import type { RedisClient } from '../../infrastructure/redis/client.js';
 import type { RealtimePublisher } from '../../realtime/publisher.js';
 import type { Component } from '../../roles.js';
+import { createPreferenceCache } from '../../features/preferences/cache.js';
 import { createNotificationService } from './notification-service.js';
 
 export interface GrpcServerOptions {
@@ -72,6 +73,8 @@ export function createGrpcServer(options: GrpcServerOptions): GrpcServer {
 
   const unreadCounter = createUnreadCounter(options);
 
+  const preferenceCache = createPreferenceCache({ redis: options.redis, log });
+
   const handler = connectNodeAdapter({
     grpc: true,
     grpcWeb: false,
@@ -85,6 +88,7 @@ export function createGrpcServer(options: GrpcServerOptions): GrpcServer {
           unreadCounter,
           publisher: options.publisher,
           unsubscribeTokens: options.unsubscribeTokens,
+          preferenceCache,
           log,
         }),
       ),

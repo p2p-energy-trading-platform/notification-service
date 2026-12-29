@@ -5,7 +5,7 @@ import type { InAppContent } from '../../templates/define.js';
 import { getNotificationType, renderContent } from '../../templates/registry.js';
 import { enabledChannels } from '../preferences/defaults.js';
 import { dedupeKey, type NotificationIntent } from './intents.js';
-import { loadRecipientSettings } from './recipient.js';
+import { loadRecipientSettings, type SettingsLoader } from './recipient.js';
 
 type Tx = postgres.TransactionSql;
 
@@ -40,12 +40,13 @@ export interface CreateResult {
 export async function createNotification(
   tx: Tx,
   intent: NotificationIntent,
+  loadSettings: SettingsLoader = loadRecipientSettings,
 ): Promise<CreateResult> {
   const definition = getNotificationType(intent.type);
   const userId = userIdSchema.parse(intent.userId);
   const data = definition.schema.parse(intent.data) as Record<string, unknown>;
 
-  const settings = await loadRecipientSettings(tx, userId);
+  const settings = await loadSettings(tx, userId);
   const content = renderContent(definition, 'in_app', data, settings) as InAppContent;
   const groupKey = definition.pushOptions.groupKey?.(data) ?? null;
   const enabled = new Set(enabledChannels(definition, settings.overrides));
@@ -104,11 +105,12 @@ export async function createNotification(
 export async function createNotifications(
   tx: Tx,
   intents: readonly NotificationIntent[],
+  loadSettings?: SettingsLoader,
 ): Promise<CreateResult[]> {
   const results: CreateResult[] = [];
 
   for (const intent of intents) {
-    results.push(await createNotification(tx, intent));
+    results.push(await createNotification(tx, intent, loadSettings));
   }
 
   if (results.some((result) => result.pendingDeliveries > 0)) {

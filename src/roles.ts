@@ -10,6 +10,7 @@ import { createInAppSender } from './delivery/channels/in-app.js';
 import { createPushSender } from './delivery/channels/push.js';
 import { createDeliveryWorker } from './delivery/worker.js';
 import { createUnreadCounter } from './features/inbox/unread-count.js';
+import { createPreferenceCache } from './features/preferences/cache.js';
 import { createUnsubscribeTokens } from './features/unsubscribe/token.js';
 import { createAuthClient } from './infrastructure/auth-client/client.js';
 import { createMailtrapProvider } from './infrastructure/email/mailtrap-provider.js';
@@ -46,8 +47,10 @@ export function createRoleComponents(deps: RoleComponentDeps): Component[] {
     secrets: deps.config.UNSUBSCRIBE_TOKEN_SECRETS,
   });
 
+  const preferences = createPreferenceCache(deps);
+
   if (roles.includes('consumer')) {
-    components.push(createKafkaConsumer(deps));
+    components.push(createKafkaConsumer({ ...deps, loadSettings: preferences.load }));
   }
 
   if (roles.includes('worker')) {
@@ -61,6 +64,7 @@ export function createRoleComponents(deps: RoleComponentDeps): Component[] {
     const auth = createAuthClient({ url: deps.config.AUTH_SERVICE_GRPC_URL });
     const email = createEmailSender({
       db: deps.db,
+      loadSettings: preferences.load,
       auth,
       provider: createMailtrapProvider(deps.config),
       webAppUrl: deps.config.FRONTEND_BASE_URL,
@@ -76,7 +80,12 @@ export function createRoleComponents(deps: RoleComponentDeps): Component[] {
         maxPerSecond: deps.config.PUSH_MAX_PER_SECOND,
       }),
     });
-    const push = createPushSender({ db: deps.db, log: deps.log, provider: pushProvider });
+    const push = createPushSender({
+      db: deps.db,
+      log: deps.log,
+      provider: pushProvider,
+      loadSettings: preferences.load,
+    });
     const receipts = createPushReceiptJob({ db: deps.db, log: deps.log, provider: pushProvider });
 
     const worker = withPublisher(

@@ -1,5 +1,7 @@
+import type postgres from 'postgres';
 import { z } from 'zod';
 
+import type { DbClient } from '../../infrastructure/database/client.js';
 import { DEFAULT_LOCALE, DEFAULT_TIME_ZONE } from '../../templates/format.js';
 import {
   CATEGORIES,
@@ -19,10 +21,10 @@ export interface PreferenceItem {
 }
 
 export interface PreferenceSettings {
-  locale: string; 
-  timeZone: string; 
-  quietHoursFrom: string; 
-  quietHoursTo: string; 
+  locale: string;
+  timeZone: string;
+  quietHoursFrom: string;
+  quietHoursTo: string;
 }
 
 export interface PreferenceGrid extends PreferenceSettings {
@@ -151,3 +153,67 @@ export const updatePreferencesSchema = z
 
 export type UpdatePreferencesInput = z.input<typeof updatePreferencesSchema>;
 export type PreferenceUpdate = z.output<typeof updatePreferencesSchema>;
+
+type Sql = postgres.Sql | postgres.TransactionSql;
+
+export async function getPreferences(sql: Sql, userId: string): Promise<PreferenceGrid> {
+  const overrides = await sql<PreferenceOverride[]>`
+    SELECT category, channel, enabled
+    FROM notification_preferences
+    WHERE user_id = ${userId}
+  `;
+
+  const [settings] = await sql<PreferenceSettings[]>`
+    SELECT locale, time_zone AS "timeZone",
+           coalesce(to_char(quiet_hours_from, 'HH24:MI'), '') AS "quietHoursFrom", -- '22:00:00' -> '22:00'
+           coalesce(to_char(quiet_hours_to, 'HH24:MI'), '') AS "quietHoursTo"
+    FROM notification_settings
+    WHERE user_id = ${userId}
+  `;
+
+  return buildPreferenceGrid(overrides, settings);
+}
+
+// Saves only what differs from the defaults, then returns the new grid.
+export async function updatePreferences(
+  sql: DbClient,
+  userId: string,
+  input: UpdatePreferencesInput,
+): Promise<PreferenceGrid> {
+  const update = updatePreferencesSchema.parse(input);
+
+  return sql.begin(async (tx) => {
+    for (const { category, channel, enabled } of update.preferences) {
+      if (enabled === DEFAULT_CHANNELS[category][channel]) {
+        await tx`
+          DELETE FROM notification_preferences
+          WHERE user_id = ${userId} AND category = ${category} AND channel = ${channel}
+        `;
+      } else {
+        await tx`
+          INSERT INTO notification_preferences (user_id, category, channel, enabled)
+          VALUES (${userId}, ${category}, ${channel}, ${enabled})
+          ON CONFLICT (user_id, category, channel) DO UPDATE SET enabled = EXCLUDED.enabled
+        `;
+      }
+    }
+
+    // Only the fields that were sent; '' clears quiet hours.
+    const settings = {
+      ...(update.locale !== undefined && { locale: update.locale }),
+      ...(update.timeZone !== undefined && { time_zone: update.timeZone }),
+      ...(update.quietHoursFrom !== undefined && {
+        quiet_hours_from: update.quietHoursFrom || null,
+        quiet_hours_to: update.quietHoursTo || null,
+      }),
+    };
+    if (Object.keys(settings).length > 0) {
+      await tx`
+        INSERT INTO notification_settings ${tx({ user_id: userId, ...settings })}
+        ON CONFLICT (user_id) DO UPDATE SET ${tx(settings)}
+      `;
+    }
+
+    return getPreferences(tx, userId);
+  });
+}

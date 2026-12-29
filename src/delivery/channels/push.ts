@@ -1,6 +1,9 @@
 import type { FastifyBaseLogger } from 'fastify';
 
-import { loadRecipientSettings } from '../../features/notifications/recipient.js';
+import {
+  loadRecipientSettings,
+  type SettingsLoader,
+} from '../../features/notifications/recipient.js';
 import { type Category, isChannelEnabled } from '../../features/preferences/defaults.js';
 import type { DbClient } from '../../infrastructure/database/client.js';
 import type { PushProvider, PushTicket } from '../../infrastructure/push/provider.js';
@@ -19,6 +22,7 @@ export const SETUP_ERRORS: ReadonlySet<string> = new Set([
 
 export interface PushSenderDeps {
   db: () => DbClient;
+  loadSettings?: SettingsLoader;
   provider: PushProvider;
   log: FastifyBaseLogger;
   now?: () => Date; // for tests
@@ -157,7 +161,7 @@ export function createPushSender(deps: PushSenderDeps): ChannelSender {
     async send(job) {
       const sql = deps.db();
       const notification = await loadNotification(sql, job);
-      const settings = await loadRecipientSettings(sql, job.userId);
+      const settings = await (deps.loadSettings ?? loadRecipientSettings)(sql, job.userId);
 
       const target = { category: notification.category, channels: ['push'] as const };
       if (!isChannelEnabled(target, 'push', settings.overrides)) {

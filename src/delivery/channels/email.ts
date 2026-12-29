@@ -1,7 +1,10 @@
 import type { DbClient } from '../../infrastructure/database/client.js';
 import type { AuthClient } from '../../infrastructure/auth-client/client.js';
 import type { EmailProvider } from '../../infrastructure/email/provider.js';
-import { loadRecipientSettings } from '../../features/notifications/recipient.js';
+import {
+  loadRecipientSettings,
+  type SettingsLoader,
+} from '../../features/notifications/recipient.js';
 import {
   type Category,
   isChannelEnabled,
@@ -16,6 +19,7 @@ import type { ChannelSender, DeliveryJob } from '../types.js';
 
 export interface EmailSenderDeps {
   db: () => DbClient;
+  loadSettings?: SettingsLoader;
   auth: Pick<AuthClient, 'getUser'>;
   provider: EmailProvider;
   webAppUrl: string;
@@ -93,7 +97,7 @@ export function createEmailSender(deps: EmailSenderDeps): ChannelSender {
     async send(job) {
       const sql = deps.db();
       const notification = await loadNotification(sql, job);
-      const settings = await loadRecipientSettings(sql, job.userId);
+      const settings = await (deps.loadSettings ?? loadRecipientSettings)(sql, job.userId);
 
       const target = { category: notification.category, channels: ['email'] as const };
       if (!isChannelEnabled(target, 'email', settings.overrides)) {

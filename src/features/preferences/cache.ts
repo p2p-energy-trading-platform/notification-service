@@ -19,6 +19,8 @@ const cachedSettings = z.object({
   ),
   locale: z.string().optional(),
   timeZone: z.string().optional(),
+  quietHoursFrom: z.string().optional(),
+  quietHoursTo: z.string().optional(),
 });
 
 export interface PreferenceCache {

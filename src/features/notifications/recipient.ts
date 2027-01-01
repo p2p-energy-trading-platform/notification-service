@@ -6,6 +6,8 @@ export interface RecipientSettings {
   overrides: PreferenceOverride[];
   locale?: string;
   timeZone?: string;
+  quietHoursFrom?: string; // '22:00'
+  quietHoursTo?: string; // '07:00'
 }
 
 export type SettingsLoader = (
@@ -20,11 +22,27 @@ export const loadRecipientSettings: SettingsLoader = async (sql, userId) => {
     WHERE user_id = ${userId}
   `;
 
-  const [settings] = await sql<{ locale: string; timeZone: string }[]>`
-    SELECT locale, time_zone AS "timeZone"
+  const [row] = await sql<
+    {
+      locale: string;
+      timeZone: string;
+      quietHoursFrom: string | null;
+      quietHoursTo: string | null;
+    }[]
+  >`
+    SELECT locale, time_zone AS "timeZone",
+           to_char(quiet_hours_from, 'HH24:MI') AS "quietHoursFrom",
+           to_char(quiet_hours_to, 'HH24:MI') AS "quietHoursTo"
     FROM notification_settings
     WHERE user_id = ${userId}
   `;
 
-  return { overrides: [...overrides], ...settings };
+  if (!row) return { overrides: [...overrides] };
+
+  const { quietHoursFrom, quietHoursTo, ...settings } = row;
+  return {
+    overrides: [...overrides],
+    ...settings,
+    ...(quietHoursFrom && quietHoursTo && { quietHoursFrom, quietHoursTo }),
+  };
 };

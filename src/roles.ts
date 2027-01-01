@@ -74,6 +74,7 @@ export function createRoleComponents(deps: RoleComponentDeps): Component[] {
       companyAddress: deps.config.COMPANY_ADDRESS,
       unsubscribeTokens,
       publicApiUrl: deps.config.PUBLIC_API_BASE_URL,
+      rateLimiter,
     });
 
     const pushProvider = createExpoPushProvider({

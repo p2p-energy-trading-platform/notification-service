@@ -318,3 +318,46 @@ Manage notifications https://app.gridx.example/notifications
 
 GridX, 1 Test Street, Test City"
 `;
+
+exports[`summary email > matches its snapshot > html 1`] = `
+"<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd"><html dir="ltr" lang="en"><head><meta content="text/html; charset=UTF-8" http-equiv="Content-Type"/><meta name="x-apple-disable-message-reformatting"/><meta name="color-scheme" content="light dark"/><meta name="supported-color-schemes" content="light dark"/><title>Energy sold and 1 more</title><style>
+  :root { color-scheme: light dark; supported-color-schemes: light dark; }
+  @media (prefers-color-scheme: dark) {
+    .gx-page { background-color: #0c1424 !important; }
+    .gx-card { background-color: #152035 !important; border-color: #22324d !important; border-top-color: #0ea592 !important; }
+    .gx-well { background-color: #1c2e48 !important; border-color: #22324d !important; }
+    .gx-logo { background-color: #0ea592 !important; }
+    .gx-text-primary { color: #e2eaf4 !important; }
+    .gx-text-secondary { color: #a8bdd4 !important; }
+    .gx-text-tertiary { color: #7a90a8 !important; }
+  }
+  @media only screen and (max-width: 600px) {
+    .gx-card-body { padding: 28px 20px !important; }
+  }
+</style></head><body class="gx-page" dir="ltr" lang="en" style="background-color:#f6f8fb;margin:0"><!--$--><!--html--><!--head--><!--body--><table border="0" width="100%" cellPadding="0" cellSpacing="0" role="presentation" align="center"><tbody><tr><td dir="ltr" lang="en" style="margin:0;background-color:#f6f8fb;font-family:Inter, -apple-system, BlinkMacSystemFont, &#x27;Segoe UI&#x27;, Roboto, Helvetica, Arial, sans-serif"><div style="display:none;overflow:hidden;line-height:1px;opacity:0;max-height:0;max-width:0" data-skip-in-text="true">Energy sold and 1 more<div> ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿ ‌​‍﻿</div></div><table align="center" width="100%" border="0" cellPadding="0" cellSpacing="0" role="presentation" class="gx-page" style="background-color:#f6f8fb"><tbody><tr><td><table align="center" width="100%" border="0" cellPadding="0" cellSpacing="0" role="presentation" style="max-width:560px"><tbody><tr style="width:100%"><td style="padding:40px 16px"><table align="center" width="100%" border="0" cellPadding="0" cellSpacing="0" role="presentation"><tbody><tr><td style="padding:0 4px 24px"><table align="left" width="100%" border="0" cellPadding="0" cellSpacing="0" role="presentation" style="width:auto"><tbody style="width:100%"><tr style="width:100%"><td class="gx-logo" align="center" data-skip-in-text="true" data-id="__react-email-column" style="width:32px;height:32px;background-color:#0d1b36;border-radius:8px;color:#ffffff;font-size:16px;line-height:32px">⚡︎</td><td class="gx-text-primary" data-id="__react-email-column" style="padding-left:10px;font-size:18px;font-weight:700;color:#0d1b36">GridX</td></tr></tbody></table></td></tr></tbody></table><table align="center" width="100%" border="0" cellPadding="0" cellSpacing="0" role="presentation" class="gx-card" style="background-color:#ffffff;border:1px solid #e3e8f0;border-top:4px solid #0ea592;border-radius:12px"><tbody><tr><td><table align="center" width="100%" border="0" cellPadding="0" cellSpacing="0" role="presentation"><tbody style="width:100%"><tr style="width:100%"><td class="gx-card-body" data-id="__react-email-column" style="padding:36px 40px"><h1 class="gx-text-primary" style="margin:0 0 16px;font-size:24px;line-height:32px;font-weight:700;color:#0d1b36">2 new notifications</h1><p class="gx-text-secondary" style="font-size:15px;line-height:24px;margin:0 0 20px;color:#3d4f6e;margin-top:0;margin-right:0;margin-bottom:20px;margin-left:0">A lot happened on your account, so we put it in one email.</p><table align="center" width="100%" border="0" cellPadding="0" cellSpacing="0" role="presentation" class="gx-well" style="margin:0 0 24px;background-color:#eef2f8;border:1px solid #e3e8f0;border-radius:8px"><tbody><tr><td style="padding:4px 16px"><p style="font-size:14px;line-height:20px;margin:0;padding:10px 0;border-top:none;margin-top:0;margin-bottom:0;margin-left:0;margin-right:0"><strong class="gx-text-primary" style="color:#0d1b36">Energy sold</strong><br/><span class="gx-text-secondary" style="color:#3d4f6e">You sold 5 kWh at AED 0.25/kWh.</span></p><p style="font-size:14px;line-height:20px;margin:0;padding:10px 0;border-top:1px solid #e3e8f0;margin-top:0;margin-bottom:0;margin-left:0;margin-right:0"><strong class="gx-text-primary" style="color:#0d1b36">Energy bought</strong><br/><span class="gx-text-secondary" style="color:#3d4f6e">You bought 5 kWh at AED 0.25/kWh.</span></p></td></tr></tbody></table><a href="https://app.gridx.example/" style="line-height:20px;text-decoration:none;display:inline-block;max-width:100%;mso-padding-alt:0px;padding:13px 28px;background-color:#0ea592;border-radius:8px;color:#ffffff;font-size:15px;font-weight:600;padding-top:13px;padding-right:28px;padding-bottom:13px;padding-left:28px" target="_blank"><span><!--[if mso]><i style="mso-font-width:466.6666666666667%;mso-text-raise:19.5px" hidden>&#8202;&#8202;&#8202;</i><![endif]--></span><span style="max-width:100%;display:inline-block;line-height:120%;mso-padding-alt:0px;mso-text-raise:9.75px">Open GridX</span><span><!--[if mso]><i style="mso-font-width:466.6666666666667%" hidden>&#8202;&#8202;&#8202;&#8203;</i><![endif]--></span></a></td></tr></tbody></table></td></tr></tbody></table><table align="center" width="100%" border="0" cellPadding="0" cellSpacing="0" role="presentation" style="text-align:center"><tbody><tr><td style="padding:28px 16px 0"><p class="gx-text-tertiary" style="font-size:12px;line-height:18px;margin:0 0 8px;color:#6b7a99;margin-top:0;margin-right:0;margin-bottom:8px;margin-left:0">You get this email because email notifications are on for your GridX account.</p><p style="font-size:12px;line-height:18px;margin:0 0 8px;color:#6b7a99;margin-top:0;margin-right:0;margin-bottom:8px;margin-left:0"><a href="https://app.gridx.example/notifications" style="color:#0ea592;text-decoration-line:none;text-decoration:underline" target="_blank">Manage notifications</a></p><p class="gx-text-tertiary" style="font-size:12px;line-height:18px;margin:0;color:#6b7a99;margin-top:0;margin-bottom:0;margin-left:0;margin-right:0">GridX, <!-- -->1 Test Street, Test City</p></td></tr></tbody></table></td></tr></tbody></table></td></tr></tbody></table></td></tr></tbody></table><!--/$--></body></html>"
+`;
+
+exports[`summary email > matches its snapshot > text 1`] = `
+"Subject: You have 2 new notifications on GridX
+
+GridX
+
+
+2 NEW NOTIFICATIONS
+
+A lot happened on your account, so we put it in one email.
+
+Energy sold
+You sold 5 kWh at AED 0.25/kWh.
+
+Energy bought
+You bought 5 kWh at AED 0.25/kWh.
+
+Open GridX https://app.gridx.example/
+
+You get this email because email notifications are on for your GridX account.
+
+Manage notifications https://app.gridx.example/notifications
+
+GridX, 1 Test Street, Test City"
+`;

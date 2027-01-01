@@ -1,6 +1,11 @@
 import { describe, expect, it } from 'vitest';
 
-import { type EmailOptions, renderEmail } from '../../src/templates/email/render.js';
+import {
+  type EmailOptions,
+  renderEmail,
+  renderSummaryEmail,
+  type SummaryNotification,
+} from '../../src/templates/email/render.js';
 import { notificationTypes } from '../../src/templates/registry.js';
 import { samples } from '../fixtures/notification-samples.js';
 
@@ -82,5 +87,54 @@ describe('email templates', () => {
 
   it('rejects data that does not match the schema', async () => {
     await expect(renderEmail('trade.sold', {}, options)).rejects.toThrow(/expected/i);
+  });
+});
+
+describe('summary email', () => {
+  const unsubscribeUrl = 'https://api.gridx.example/api/v1/notifications/unsubscribe?token=abc';
+  const sold: SummaryNotification = {
+    type: 'trade.sold',
+    category: 'trading',
+    data: samples['trade.sold'],
+  };
+  const bought: SummaryNotification = {
+    type: 'trade.bought',
+    category: 'trading',
+    data: samples['trade.bought'],
+  };
+
+  it('matches its snapshot', async () => {
+    const { subject, html, text } = await renderSummaryEmail([sold, bought], options);
+
+    expect(html).toMatchSnapshot('html');
+    expect(`Subject: ${subject}\n\n${text}`).toMatchSnapshot('text');
+  });
+
+  it('lists every item with the logo, address and manage link', async () => {
+    const { subject, html, text } = await renderSummaryEmail([sold, bought, sold], options);
+
+    expect(subject).toBe('You have 3 new notifications on GridX');
+    for (const part of [html, text]) {
+      expect(part).toMatch(/3 new notifications/i); // the text part shows headings in capitals
+      expect(part).toContain('You sold 5 kWh');
+      expect(part).toContain('Energy bought');
+      expect(part).toContain('1 Test Street, Test City');
+      expect(part).toContain('https://app.gridx.example/notifications');
+    }
+    expect(html).not.toMatch(/<(img|iframe|script)\b/i);
+  });
+
+  it('adds the unsubscribe link when every item has the same category', async () => {
+    const { text } = await renderSummaryEmail([sold, bought], { ...options, unsubscribeUrl });
+
+    expect(text).toContain(`Unsubscribe from trading emails ${unsubscribeUrl}`);
+  });
+
+  it('shows no unsubscribe link for mixed categories', async () => {
+    const alert = { ...sold, category: 'market_alerts' } as const;
+
+    const { text } = await renderSummaryEmail([sold, alert], { ...options, unsubscribeUrl });
+
+    expect(text).not.toContain('Unsubscribe');
   });
 });

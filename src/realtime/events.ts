@@ -46,6 +46,21 @@ export function notificationRead(
   });
 }
 
+export function unreadCountChanged(
+  eventId: string,
+  userId: string,
+  unreadCount: number,
+): RealtimeUserEvent {
+  return create(RealtimeUserEventSchema, {
+    eventId,
+    schemaVersion: SCHEMA_VERSION,
+    type: 'notification.unread_count',
+    userId,
+    occurredAt: timestampNow(),
+    unreadCount,
+  });
+}
+
 export function notificationAllRead(userId: string, unreadCount: number): RealtimeUserEvent {
   return create(RealtimeUserEventSchema, {
     eventId: randomUUID(),

@@ -3,7 +3,7 @@ import type { DbClient } from './client.js';
 // Version of the newest file in ./migrations. The service is only ready when the database
 // is at least at this version. A unit test fails if a new migration is added without
 // updating this value.
-export const EXPECTED_MIGRATION_VERSION = 20261115100800;
+export const EXPECTED_MIGRATION_VERSION = 20270102100000;
 
 // Latest applied goose version. Throws if goose has never run (no goose_db_version table).
 export async function currentMigrationVersion(sql: DbClient): Promise<number> {

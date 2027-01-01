@@ -8,6 +8,7 @@ import { createKafkaConsumer } from './consumer/kafka-consumer.js';
 import { createEmailSender } from './delivery/channels/email.js';
 import { createInAppSender } from './delivery/channels/in-app.js';
 import { createPushSender } from './delivery/channels/push.js';
+import { createUserRateLimiter } from './delivery/rate-limit.js';
 import { createDeliveryWorker } from './delivery/worker.js';
 import { createUnreadCounter } from './features/inbox/unread-count.js';
 import { createPreferenceCache } from './features/preferences/cache.js';
@@ -55,10 +56,12 @@ export function createRoleComponents(deps: RoleComponentDeps): Component[] {
 
   if (roles.includes('worker')) {
     const publisher = createRealtimePublisher(deps);
+    const rateLimiter = createUserRateLimiter(deps);
     const inApp = createInAppSender({
       db: deps.db,
       unreadCounter: createUnreadCounter(deps),
       publisher,
+      rateLimiter,
     });
 
     const auth = createAuthClient({ url: deps.config.AUTH_SERVICE_GRPC_URL });
@@ -71,6 +74,7 @@ export function createRoleComponents(deps: RoleComponentDeps): Component[] {
       companyAddress: deps.config.COMPANY_ADDRESS,
       unsubscribeTokens,
       publicApiUrl: deps.config.PUBLIC_API_BASE_URL,
+      rateLimiter,
     });
 
     const pushProvider = createExpoPushProvider({
@@ -85,6 +89,7 @@ export function createRoleComponents(deps: RoleComponentDeps): Component[] {
       log: deps.log,
       provider: pushProvider,
       loadSettings: preferences.load,
+      rateLimiter,
     });
     const receipts = createPushReceiptJob({ db: deps.db, log: deps.log, provider: pushProvider });
 

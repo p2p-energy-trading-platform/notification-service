@@ -65,6 +65,13 @@ export function createChannelWorker(options: ChannelWorkerOptions): ChannelWorke
         return;
       }
 
+      if (result.delayUntil !== undefined) {
+        await queue.markDelayed(job, result.delayUntil);
+        deliveriesTotal.inc({ channel, result: 'delayed' });
+        log.debug({ channel, jobId: job.id, until: result.delayUntil }, 'Delivery delayed');
+        return;
+      }
+
       await queue.markSent(job, result.providerMessageId);
       deliveriesTotal.inc({ channel, result: 'sent' });
       return;

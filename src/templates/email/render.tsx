@@ -5,6 +5,7 @@ import { isAllowedWebPath } from '../define.js';
 import { createFormatter, DEFAULT_LOCALE, type FormatOptions } from '../format.js';
 import { getNotificationType } from '../registry.js';
 import { NotificationEmail } from './notification-email.js';
+import { SummaryEmail, type SummaryItem } from './summary-email.js';
 
 const MANAGE_PATH = '/notifications';
 
@@ -59,6 +60,52 @@ export async function renderEmail(
   options: EmailOptions,
 ): Promise<RenderedEmail> {
   const { subject, element } = createEmail(type, data, options);
+
+  const [html, text] = await Promise.all([render(element), render(element, { plainText: true })]);
+
+  return { subject, html, text };
+}
+
+export interface SummaryNotification {
+  type: string;
+  category: Category;
+  data: unknown;
+}
+
+export function createSummaryEmail(notifications: SummaryNotification[], options: EmailOptions) {
+  const format = createFormatter(options);
+  const items: SummaryItem[] = notifications.map(({ type, data }) => {
+    const definition = getNotificationType(type);
+    const { heading, body } = definition.email(definition.schema.parse(data), format);
+    return { heading, body };
+  });
+
+  const categories = new Set(notifications.map((n) => n.category));
+  const [only] = categories;
+  const unsubscribe =
+    options.unsubscribeUrl && categories.size === 1 && only !== undefined && only !== 'security'
+      ? { url: options.unsubscribeUrl, label: UNSUBSCRIBE_LABELS[only] }
+      : undefined;
+
+  const element = (
+    <SummaryEmail
+      items={items}
+      locale={options.locale || DEFAULT_LOCALE}
+      buttonUrl={new URL('/', options.webAppUrl).href}
+      manageUrl={new URL(MANAGE_PATH, options.webAppUrl).href}
+      unsubscribe={unsubscribe}
+      companyAddress={options.companyAddress}
+    />
+  );
+
+  return { subject: `You have ${items.length} new notifications on GridX`, element };
+}
+
+export async function renderSummaryEmail(
+  notifications: SummaryNotification[],
+  options: EmailOptions,
+): Promise<RenderedEmail> {
+  const { subject, element } = createSummaryEmail(notifications, options);
 
   const [html, text] = await Promise.all([render(element), render(element, { plainText: true })]);
 

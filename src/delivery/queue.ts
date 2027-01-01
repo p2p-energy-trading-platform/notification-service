@@ -9,6 +9,7 @@ export interface DeliveryQueue {
   claim(channel: Channel, limit: number, lockSeconds: number): Promise<DeliveryJob[]>;
   markSent(job: DeliveryJob, providerMessageId: string | undefined): Promise<void>;
   markSkipped(job: DeliveryJob, reason: string): Promise<void>;
+  markDelayed(job: DeliveryJob, until: Date): Promise<void>;
   markRetry(job: DeliveryJob, delayMs: number, code: string, error: string): Promise<void>;
   markFailed(job: DeliveryJob, code: string, error: string): Promise<void>;
 }
@@ -51,6 +52,15 @@ export function createDeliveryQueue(sql: () => postgres.Sql): DeliveryQueue {
       await sql()`
         UPDATE notification_deliveries
         SET status = 'skipped', skip_reason = ${reason}, locked_until = NULL
+        WHERE id = ${job.id} AND status = 'processing' AND attempts = ${job.attempts}
+      `;
+    },
+
+    async markDelayed(job, until) {
+      await sql()`
+        UPDATE notification_deliveries
+        SET status = 'pending', locked_until = NULL, next_attempt_at = ${until},
+            attempts = attempts - 1
         WHERE id = ${job.id} AND status = 'processing' AND attempts = ${job.attempts}
       `;
     },

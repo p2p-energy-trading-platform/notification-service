@@ -4,6 +4,7 @@ import { afterAll, afterEach, beforeAll, describe, expect, it, vi } from 'vitest
 import { buildApp } from '../../src/app.js';
 import { createEmailSender } from '../../src/delivery/channels/email.js';
 import { DeliveryError } from '../../src/delivery/errors.js';
+import type { UserRateLimiter } from '../../src/delivery/rate-limit.js';
 import type { ChannelSender, DeliveryJob } from '../../src/delivery/types.js';
 import { createDeliveryWorker } from '../../src/delivery/worker.js';
 import type { AuthUser } from '../../src/infrastructure/auth-client/client.js';
@@ -15,6 +16,9 @@ import { samples } from '../fixtures/notification-samples.js';
 import { startPostgres, type TestPostgres } from './support/containers.js';
 
 const log = buildApp({ config: testConfig(), components: [], registerInfrastructure: false }).log;
+
+const DELIVERY_ID = '0b9a7c52-4d1e-4f3a-9b6c-2e8d5f1a7c30';
+const MINUTE = 60_000;
 
 const ACTIVE: AuthUser = { email: 'seller@example.com', name: 'Sam Seller', status: 'ACTIVE' };
 
@@ -33,7 +37,7 @@ afterAll(async () => {
 afterEach(async () => {
   await Promise.all(running.splice(0).map((component) => component.stop()));
   await pg.sql`
-    TRUNCATE notifications, email_suppressions, notification_settings, notification_preferences CASCADE
+    TRUNCATE notifications, email_suppressions, notification_settings, notification_preferences, email_summaries CASCADE
   `;
 });
 
@@ -60,7 +64,7 @@ async function seedNotification(category = 'trading'): Promise<string> {
 
 function job(notificationId: string): DeliveryJob {
   return {
-    id: 'delivery-1',
+    id: DELIVERY_ID,
     notificationId,
     userId: SELLER,
     channel: 'email',
@@ -69,7 +73,49 @@ function job(notificationId: string): DeliveryJob {
   };
 }
 
-function setup(user: AuthUser | (() => Promise<AuthUser>) = ACTIVE) {
+// A notification with its real email delivery row, as the worker would claim it.
+async function seedEmailJob(category = 'trading', type = 'trade.sold'): Promise<DeliveryJob> {
+  await setEmail(category, true);
+
+  const [row] = await pg.sql<{ notificationId: string; deliveryId: string }[]>`
+    WITH n AS (
+      INSERT INTO notifications (user_id, type, category, title, body, data, source_event_id, dedupe_key, occurred_at)
+      VALUES (${SELLER}, ${type}, ${category}, 'title', 'body',
+              ${pg.sql.json(samples[type] as postgres.JSONValue)}, 'evt', gen_random_uuid()::text, now())
+      RETURNING id
+    )
+    INSERT INTO notification_deliveries (notification_id, user_id, channel, status, priority, attempts)
+    SELECT id, ${SELLER}, 'email', 'processing', 50, 1 FROM n
+    RETURNING notification_id AS "notificationId", id AS "deliveryId"
+  `;
+
+  return { ...job(row!.notificationId), id: row!.deliveryId };
+}
+
+const blocked = (resetAt: Date) => ({
+  check: vi.fn<UserRateLimiter['check']>(async () => ({
+    allowed: false,
+    window: '10min',
+    resetAt,
+  })),
+});
+
+const allowed = () => ({
+  check: vi.fn<UserRateLimiter['check']>(async () => ({ allowed: true })),
+});
+
+async function summaryRow() {
+  const rows = await pg.sql<{ deliveryId: string; notificationIds: string[]; sendAt: Date }[]>`
+    SELECT delivery_id AS "deliveryId", notification_ids AS "notificationIds", send_at AS "sendAt"
+    FROM email_summaries WHERE user_id = ${SELLER}
+  `;
+  return rows[0];
+}
+
+function setup(
+  user: AuthUser | (() => Promise<AuthUser>) = ACTIVE,
+  rateLimiter?: Pick<UserRateLimiter, 'check'>,
+) {
   const sent: EmailMessage[] = [];
   const provider: EmailProvider = {
     send: vi.fn<EmailProvider['send']>(async (message) => {
@@ -89,6 +135,7 @@ function setup(user: AuthUser | (() => Promise<AuthUser>) = ACTIVE) {
     companyAddress: '1 Test Street, Test City',
     unsubscribeTokens: testUnsubscribeTokens(),
     publicApiUrl: 'https://api.gridx.example',
+    ...(rateLimiter && { rateLimiter }),
   });
 
   return { sender, sent, getUser, provider };
@@ -106,7 +153,7 @@ describe('email sender (real PostgreSQL)', () => {
     expect(sent[0]).toMatchObject({
       to: { email: 'seller@example.com', name: 'Sam Seller' },
       subject: 'You sold 5 kWh on GridX',
-      headers: { 'X-GridX-Delivery-Id': 'delivery-1' },
+      headers: { 'X-GridX-Delivery-Id': DELIVERY_ID },
     });
     expect(sent[0]!.html).toContain('https://app.gridx.example/history/trades');
     expect(sent[0]!.text).toContain('You sold 5 kWh');
@@ -289,5 +336,144 @@ describe('email sender (real PostgreSQL)', () => {
       },
       { timeout: 10_000, interval: 50 },
     );
+  });
+});
+
+describe('email limit and summary (real PostgreSQL)', () => {
+  it('sends while the user is under the limit', async () => {
+    const rate = allowed();
+    const { sender, sent } = setup(ACTIVE, rate);
+
+    await expect(sender.send(await seedEmailJob())).resolves.toEqual({
+      providerMessageId: 'mailtrap-1',
+    });
+    expect(rate.check).toHaveBeenCalledWith(SELLER, 'email', 'trading');
+    expect(sent).toHaveLength(1);
+  });
+
+  it('holds the first email over the limit until the limit resets', async () => {
+    const resetAt = new Date(Date.now() + 10 * MINUTE);
+    const { sender, sent } = setup(ACTIVE, blocked(resetAt));
+    const first = await seedEmailJob();
+
+    await expect(sender.send(first)).resolves.toEqual({ delayUntil: resetAt });
+
+    expect(sent).toEqual([]);
+    expect(await summaryRow()).toEqual({
+      deliveryId: first.id,
+      notificationIds: [first.notificationId],
+      sendAt: resetAt,
+    });
+  });
+
+  it('adds later emails over the limit to the same summary', async () => {
+    const resetAt = new Date(Date.now() + 10 * MINUTE);
+    const { sender, sent } = setup(ACTIVE, blocked(resetAt));
+    const first = await seedEmailJob();
+    const second = await seedEmailJob();
+
+    await sender.send(first);
+    await expect(sender.send(second)).resolves.toEqual({ skipReason: 'in_summary' });
+
+    expect(sent).toEqual([]);
+    expect(await summaryRow()).toMatchObject({
+      deliveryId: first.id,
+      notificationIds: [first.notificationId, second.notificationId],
+    });
+  });
+
+  it('sends one summary email with every waiting item when the limit resets', async () => {
+    const { sender, sent } = setup(ACTIVE, blocked(new Date(Date.now() - 1_000)));
+    const first = await seedEmailJob();
+    const second = await seedEmailJob('trading', 'trade.bought');
+    await sender.send(first);
+    await sender.send(second);
+
+    await expect(sender.send(first)).resolves.toEqual({ providerMessageId: 'mailtrap-1' }); // claimed again at the reset time
+
+    expect(sent).toHaveLength(1);
+    expect(sent[0]).toMatchObject({
+      subject: 'You have 2 new notifications on GridX',
+      headers: { 'X-GridX-Delivery-Id': first.id },
+    });
+    expect(sent[0]!.text).toContain('Energy sold');
+    expect(sent[0]!.text).toContain('Energy bought');
+    expect(sent[0]!.text).toContain('Unsubscribe from trading emails'); // one category
+    expect(sent[0]!.headers!['List-Unsubscribe']).toBeDefined();
+    expect(await summaryRow()).toBeUndefined();
+  });
+
+  it('sends the normal email when only one item waited', async () => {
+    const { sender, sent } = setup(ACTIVE, blocked(new Date(Date.now() - 1_000)));
+    const only = await seedEmailJob();
+    await sender.send(only);
+
+    await sender.send(only);
+
+    expect(sent[0]!.subject).toBe('You sold 5 kWh on GridX');
+  });
+
+  it('waits longer when a later item hit the day limit', async () => {
+    const soon = new Date(Date.now() + 10 * MINUTE);
+    const tomorrow = new Date(Date.now() + 600 * MINUTE);
+    const first = await seedEmailJob();
+    const second = await seedEmailJob();
+
+    await setup(ACTIVE, blocked(soon)).sender.send(first);
+    await setup(ACTIVE, blocked(tomorrow)).sender.send(second);
+
+    const { sender, sent } = setup(ACTIVE, allowed());
+    await expect(sender.send(first)).resolves.toEqual({ delayUntil: tomorrow });
+    expect(sent).toEqual([]);
+  });
+
+  it('leaves out items the user turned off while they waited', async () => {
+    const { sender, sent } = setup(ACTIVE, blocked(new Date(Date.now() - 1_000)));
+    const first = await seedEmailJob();
+    await sender.send(first);
+    await setEmail('trading', false);
+
+    await expect(sender.send(first)).resolves.toEqual({ skipReason: 'preference_off' });
+    expect(sent).toEqual([]);
+    expect(await summaryRow()).toBeUndefined();
+  });
+
+  it('lets a new email take over a summary whose job died', async () => {
+    const dead = await seedEmailJob();
+    await pg.sql`
+      INSERT INTO email_summaries (user_id, delivery_id, notification_ids, send_at)
+      VALUES (${SELLER}, ${dead.id}, ARRAY[${dead.notificationId}]::uuid[], now() - interval '2 hours')
+    `;
+    const resetAt = new Date(Date.now() + 10 * MINUTE);
+    const next = await seedEmailJob();
+
+    await expect(setup(ACTIVE, blocked(resetAt)).sender.send(next)).resolves.toEqual({
+      delayUntil: resetAt,
+    });
+    expect(await summaryRow()).toMatchObject({
+      deliveryId: next.id,
+      notificationIds: [next.notificationId],
+    });
+  });
+
+  it('does not count a retry again', async () => {
+    const rate = blocked(new Date(Date.now() + 10 * MINUTE));
+    const { sender, sent } = setup(ACTIVE, rate);
+
+    const retry = { ...(await seedEmailJob()), attempts: 2 }; // the first try was counted, then Mailtrap failed
+    await sender.send(retry);
+
+    expect(rate.check).not.toHaveBeenCalled();
+    expect(sent).toHaveLength(1);
+  });
+
+  it('does not count an email that is skipped for another reason', async () => {
+    const rate = allowed();
+    const { sender } = setup({ ...ACTIVE, status: 'PENDING' }, rate);
+
+    await expect(sender.send(await seedEmailJob())).resolves.toEqual({
+      skipReason: 'email_unverified',
+    });
+    expect(rate.check).not.toHaveBeenCalled();
   });
 });

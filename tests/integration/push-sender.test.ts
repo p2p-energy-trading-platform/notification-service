@@ -3,6 +3,7 @@ import { afterAll, afterEach, beforeAll, describe, expect, it, vi } from 'vitest
 
 import { buildApp } from '../../src/app.js';
 import { createPushSender } from '../../src/delivery/channels/push.js';
+import type { UserRateLimiter } from '../../src/delivery/rate-limit.js';
 import { DeliveryError } from '../../src/delivery/errors.js';
 import type { DeliveryJob } from '../../src/delivery/types.js';
 import type {
@@ -30,7 +31,7 @@ afterAll(async () => {
 });
 
 afterEach(async () => {
-  await pg.sql`TRUNCATE notifications, push_tokens, notification_preferences CASCADE`;
+  await pg.sql`TRUNCATE notifications, push_tokens, notification_preferences, notification_settings CASCADE`;
 });
 
 async function addPhone(name: string, options: { userId?: string; active?: boolean } = {}) {
@@ -45,10 +46,10 @@ async function addPhone(name: string, options: { userId?: string; active?: boole
 }
 
 // A trade.sold notification for the seller, with its push delivery.
-async function seedJob(occurredAt = new Date()): Promise<DeliveryJob> {
+async function seedJob(occurredAt = new Date(), category = 'trading'): Promise<DeliveryJob> {
   const [notification] = await pg.sql<{ id: string }[]>`
     INSERT INTO notifications (user_id, type, category, title, body, data, source_event_id, dedupe_key, occurred_at)
-    VALUES (${SELLER}, 'trade.sold', 'trading', 'Energy sold', 'body',
+    VALUES (${SELLER}, 'trade.sold', ${category}, 'Energy sold', 'body',
             ${pg.sql.json(samples['trade.sold'] as postgres.JSONValue)}, 'evt', gen_random_uuid()::text,
             ${occurredAt})
     RETURNING id
@@ -69,6 +70,23 @@ async function seedJob(occurredAt = new Date()): Promise<DeliveryJob> {
   };
 }
 
+const limiter = (allowed: boolean) => ({
+  check: vi.fn<UserRateLimiter['check']>(async () =>
+    allowed ? { allowed: true } : { allowed: false, window: 'minute', resetAt: new Date() },
+  ),
+});
+
+const hhmm = (minutesFromNow: number) =>
+  new Date(Date.now() + minutesFromNow * MINUTE).toISOString().slice(11, 16); // UTC '22:00'
+
+// Quiet time right now, in UTC, ending after the given minutes.
+async function quietFor(minutes: number) {
+  await pg.sql`
+    INSERT INTO notification_settings (user_id, time_zone, quiet_hours_from, quiet_hours_to)
+    VALUES (${SELLER}, 'UTC', ${hhmm(-60)}, ${hhmm(minutes)})
+  `;
+}
+
 const ok = (id: string): PushTicket => ({ status: 'ok', id });
 const failed = (error: string): PushTicket => ({
   status: 'error',
@@ -76,7 +94,10 @@ const failed = (error: string): PushTicket => ({
   error,
 });
 
-function setup(answer: (messages: PushMessage[]) => PushTicket[] | Promise<PushTicket[]>) {
+function setup(
+  answer: (messages: PushMessage[]) => PushTicket[] | Promise<PushTicket[]>,
+  rateLimiter?: Pick<UserRateLimiter, 'check'>,
+) {
   const sent: PushMessage[][] = [];
   const provider: PushProvider = {
     send: vi.fn<PushProvider['send']>(async (messages) => {
@@ -86,7 +107,12 @@ function setup(answer: (messages: PushMessage[]) => PushTicket[] | Promise<PushT
     getReceipts: vi.fn<PushProvider['getReceipts']>(),
   };
   const errorLog = vi.spyOn(log, 'error');
-  const sender = createPushSender({ db: () => pg.sql, provider, log });
+  const sender = createPushSender({
+    db: () => pg.sql,
+    provider,
+    log,
+    ...(rateLimiter && { rateLimiter }),
+  });
 
   return { sender, sent, provider, errorLog };
 }
@@ -251,6 +277,94 @@ describe('push sender (real PostgreSQL)', () => {
 
     await expect(sender.send(await seedJob())).rejects.toMatchObject({ code: 'push_unavailable' });
     expect(await pendingReceipts()).toEqual([]);
+  });
+
+  describe('per-user limit', () => {
+    it('sends while the user is under the limit', async () => {
+      await addPhone('iphone');
+      const rate = limiter(true);
+      const { sender, provider } = setup((messages) => messages.map((_, i) => ok(`t${i}`)), rate);
+
+      await expect(sender.send(await seedJob())).resolves.toEqual({ providerMessageId: 't0' });
+      expect(rate.check).toHaveBeenCalledWith(SELLER, 'push', 'trading');
+      expect(provider.send).toHaveBeenCalled();
+    });
+
+    it('skips the push when the user is over the limit', async () => {
+      await addPhone('iphone');
+      const { sender, provider } = setup(() => [], limiter(false));
+
+      await expect(sender.send(await seedJob())).resolves.toEqual({ skipReason: 'rate_limited' });
+      expect(provider.send).not.toHaveBeenCalled();
+      expect(await pendingReceipts()).toEqual([]);
+    });
+
+    it('does not count a push that is skipped for another reason', async () => {
+      const rate = limiter(true);
+      const { sender } = setup(() => [], rate);
+
+      await expect(sender.send(await seedJob())).resolves.toEqual({ skipReason: 'no_push_token' });
+      expect(rate.check).not.toHaveBeenCalled();
+    });
+
+    it('does not count a retry again', async () => {
+      await addPhone('iphone');
+      const rate = limiter(false);
+      const { sender, provider } = setup((messages) => messages.map((_, i) => ok(`t${i}`)), rate);
+
+      const retry = { ...(await seedJob()), attempts: 2 }; // the first try was counted, then Expo failed
+      await expect(sender.send(retry)).resolves.toEqual({ providerMessageId: 't0' });
+      expect(rate.check).not.toHaveBeenCalled();
+      expect(provider.send).toHaveBeenCalled();
+    });
+  });
+
+  describe('quiet hours', () => {
+    it('holds the push until quiet hours end', async () => {
+      await addPhone('iphone');
+      await quietFor(30);
+      const rate = limiter(true);
+      const { sender, provider } = setup(() => [], rate);
+
+      const result = await sender.send(await seedJob());
+
+      const waitMinutes = (result.delayUntil!.getTime() - Date.now()) / MINUTE;
+      expect(waitMinutes).toBeGreaterThan(28);
+      expect(waitMinutes).toBeLessThanOrEqual(30);
+      expect(provider.send).not.toHaveBeenCalled();
+      expect(rate.check).not.toHaveBeenCalled(); // counted when it is really sent
+    });
+
+    it('skips the push when it would be too old by the time quiet hours end', async () => {
+      await addPhone('iphone');
+      await quietFor(120); // the trade push lives 60 minutes
+      const { sender, provider } = setup(() => []);
+
+      await expect(sender.send(await seedJob())).resolves.toEqual({ skipReason: 'quiet_hours' });
+      expect(provider.send).not.toHaveBeenCalled();
+    });
+
+    it('never holds a security push', async () => {
+      await addPhone('iphone');
+      await quietFor(30);
+      const { sender, provider } = setup((messages) => messages.map((_, i) => ok(`t${i}`)));
+
+      await expect(sender.send(await seedJob(new Date(), 'security'))).resolves.toEqual({
+        providerMessageId: 't0',
+      });
+      expect(provider.send).toHaveBeenCalled();
+    });
+
+    it('sends outside quiet hours', async () => {
+      await addPhone('iphone');
+      await pg.sql`
+        INSERT INTO notification_settings (user_id, time_zone, quiet_hours_from, quiet_hours_to)
+        VALUES (${SELLER}, 'UTC', ${hhmm(60)}, ${hhmm(120)})
+      `;
+      const { sender } = setup((messages) => messages.map((_, i) => ok(`t${i}`)));
+
+      await expect(sender.send(await seedJob())).resolves.toEqual({ providerMessageId: 't0' });
+    });
   });
 
   it('fails for good when the notification was deleted', async () => {

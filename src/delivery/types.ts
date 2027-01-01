@@ -12,6 +12,7 @@ export interface DeliveryJob {
 export interface SendResult {
   providerMessageId?: string;
   skipReason?: string;
+  delayUntil?: Date; // try again at this time, e.g. when quiet hours end
 }
 
 export interface ChannelSender {

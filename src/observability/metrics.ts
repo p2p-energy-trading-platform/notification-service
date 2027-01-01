@@ -37,7 +37,7 @@ export const eventProcessingRetriesTotal = new Counter({
 
 export const deliveriesTotal = new Counter({
   name: 'notification_deliveries_total',
-  help: 'Delivery attempts, by channel and result (sent, skipped, retried, failed)',
+  help: 'Delivery attempts, by channel and result (sent, skipped, delayed, retried, failed)',
   labelNames: ['channel', 'result'],
   registers: [metricsRegistry],
 });

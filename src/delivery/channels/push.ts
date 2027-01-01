@@ -4,11 +4,16 @@ import {
   loadRecipientSettings,
   type SettingsLoader,
 } from '../../features/notifications/recipient.js';
-import { type Category, isChannelEnabled } from '../../features/preferences/defaults.js';
+import {
+  type Category,
+  isChannelEnabled,
+  MANDATORY_CATEGORIES,
+} from '../../features/preferences/defaults.js';
 import type { DbClient } from '../../infrastructure/database/client.js';
 import type { PushProvider, PushTicket } from '../../infrastructure/push/provider.js';
 import { notificationTypes } from '../../templates/registry.js';
 import { DeliveryError } from '../errors.js';
+import { quietHoursEnd } from '../quiet-hours.js';
 import type { UserRateLimiter } from '../rate-limit.js';
 import type { ChannelSender, DeliveryJob } from '../types.js';
 import { buildPushMessages } from './push-message.js';
@@ -182,6 +187,16 @@ export function createPushSender(deps: PushSenderDeps): ChannelSender {
       const tokens = await loadActiveTokens(sql, job.userId);
       if (tokens.length === 0) {
         return { skipReason: 'no_push_token' };
+      }
+
+      if (!MANDATORY_CATEGORIES.has(notification.category)) {
+        const end = quietHoursEnd(now(), settings);
+        if (end) {
+          const waitSeconds = (end.getTime() - now().getTime()) / 1_000;
+          return waitSeconds >= remainingSeconds
+            ? { skipReason: 'quiet_hours' }
+            : { delayUntil: end }; // old by morning: skip
+        }
       }
 
       if (job.attempts === 1 && deps.rateLimiter) {

@@ -6,7 +6,7 @@ import type { RedisClient } from '../infrastructure/redis/client.js';
 export type LimitedChannel = 'push' | 'email' | 'realtime';
 
 interface Window {
-  name: string; 
+  name: string;
   seconds: number;
   max: number;
 }

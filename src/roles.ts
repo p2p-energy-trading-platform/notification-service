@@ -8,6 +8,7 @@ import { createKafkaConsumer } from './consumer/kafka-consumer.js';
 import { createEmailSender } from './delivery/channels/email.js';
 import { createInAppSender } from './delivery/channels/in-app.js';
 import { createPushSender } from './delivery/channels/push.js';
+import { createUserRateLimiter } from './delivery/rate-limit.js';
 import { createDeliveryWorker } from './delivery/worker.js';
 import { createUnreadCounter } from './features/inbox/unread-count.js';
 import { createPreferenceCache } from './features/preferences/cache.js';
@@ -85,6 +86,7 @@ export function createRoleComponents(deps: RoleComponentDeps): Component[] {
       log: deps.log,
       provider: pushProvider,
       loadSettings: preferences.load,
+      rateLimiter: createUserRateLimiter(deps),
     });
     const receipts = createPushReceiptJob({ db: deps.db, log: deps.log, provider: pushProvider });
 

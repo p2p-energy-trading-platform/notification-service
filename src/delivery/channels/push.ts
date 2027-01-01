@@ -9,6 +9,7 @@ import type { DbClient } from '../../infrastructure/database/client.js';
 import type { PushProvider, PushTicket } from '../../infrastructure/push/provider.js';
 import { notificationTypes } from '../../templates/registry.js';
 import { DeliveryError } from '../errors.js';
+import type { UserRateLimiter } from '../rate-limit.js';
 import type { ChannelSender, DeliveryJob } from '../types.js';
 import { buildPushMessages } from './push-message.js';
 
@@ -24,6 +25,7 @@ export interface PushSenderDeps {
   db: () => DbClient;
   loadSettings?: SettingsLoader;
   provider: PushProvider;
+  rateLimiter?: Pick<UserRateLimiter, 'check'>;
   log: FastifyBaseLogger;
   now?: () => Date; // for tests
 }
@@ -180,6 +182,11 @@ export function createPushSender(deps: PushSenderDeps): ChannelSender {
       const tokens = await loadActiveTokens(sql, job.userId);
       if (tokens.length === 0) {
         return { skipReason: 'no_push_token' };
+      }
+
+      if (job.attempts === 1 && deps.rateLimiter) {
+        const limit = await deps.rateLimiter.check(job.userId, 'push', notification.category);
+        if (!limit.allowed) return { skipReason: 'rate_limited' };
       }
 
       const messages = buildPushMessages(

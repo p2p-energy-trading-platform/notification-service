@@ -32,7 +32,7 @@ type Publish = (event: RealtimeUserEvent) => Promise<void>;
 
 const limiter = (allowed: boolean) => ({
   check: vi.fn<UserRateLimiter['check']>(async () =>
-    allowed ? { allowed: true } : { allowed: false, window: 'minute' },
+    allowed ? { allowed: true } : { allowed: false, window: 'minute', resetAt: new Date() },
   ),
 });
 

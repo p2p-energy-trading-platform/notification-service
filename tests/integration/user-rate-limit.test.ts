@@ -47,6 +47,12 @@ async function windowKey(channel: LimitedChannel, name: string, seconds: number)
   return `${rateLimitKey(channel, SELLER)}:${name}:${Math.floor(Number(now) / seconds)}`;
 }
 
+// When the current window ends, e.g. the next full minute.
+async function windowEnd(seconds: number) {
+  const [now] = (await redis.sendCommand(['TIME'])) as string[];
+  return new Date((Math.floor(Number(now) / seconds) + 1) * seconds * 1_000);
+}
+
 describe('user rate limits (real Redis)', () => {
   it.each([
     ['push', 10, 'minute'],
@@ -54,9 +60,10 @@ describe('user rate limits (real Redis)', () => {
     ['realtime', 30, 'minute'],
   ] as const)('allows %s up to %i and then blocks it', async (channel, max, window) => {
     const results = await checkTimes(max + 1, channel);
+    const seconds = window === '10min' ? 600 : 60;
 
     expect(results.slice(0, max).every((result) => result.allowed)).toBe(true);
-    expect(results[max]).toEqual({ allowed: false, window });
+    expect(results[max]).toEqual({ allowed: false, window, resetAt: await windowEnd(seconds) });
   });
 
   it('blocks push at 60 an hour even when the minute has room', async () => {
@@ -65,6 +72,7 @@ describe('user rate limits (real Redis)', () => {
     expect(await limiter().check(SELLER, 'push', 'trading')).toEqual({
       allowed: false,
       window: 'hour',
+      resetAt: await windowEnd(3_600),
     });
   });
 
@@ -74,6 +82,17 @@ describe('user rate limits (real Redis)', () => {
     expect(await limiter().check(SELLER, 'email', 'trading')).toEqual({
       allowed: false,
       window: 'day',
+      resetAt: await windowEnd(86_400), // next 00:00 UTC
+    });
+  });
+
+  it('gives the latest reset when several windows are full', async () => {
+    await checkTimes(5, 'email'); // fills the 10 minutes
+    await redis.set(await windowKey('email', 'day', 86_400), '30');
+
+    expect(await limiter().check(SELLER, 'email', 'trading')).toMatchObject({
+      window: 'day',
+      resetAt: await windowEnd(86_400),
     });
   });
 

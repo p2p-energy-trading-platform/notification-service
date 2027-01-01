@@ -56,10 +56,12 @@ export function createRoleComponents(deps: RoleComponentDeps): Component[] {
 
   if (roles.includes('worker')) {
     const publisher = createRealtimePublisher(deps);
+    const rateLimiter = createUserRateLimiter(deps);
     const inApp = createInAppSender({
       db: deps.db,
       unreadCounter: createUnreadCounter(deps),
       publisher,
+      rateLimiter,
     });
 
     const auth = createAuthClient({ url: deps.config.AUTH_SERVICE_GRPC_URL });
@@ -86,7 +88,7 @@ export function createRoleComponents(deps: RoleComponentDeps): Component[] {
       log: deps.log,
       provider: pushProvider,
       loadSettings: preferences.load,
-      rateLimiter: createUserRateLimiter(deps),
+      rateLimiter,
     });
     const receipts = createPushReceiptJob({ db: deps.db, log: deps.log, provider: pushProvider });
 

@@ -238,6 +238,25 @@ describe('delivery worker (real PostgreSQL)', () => {
     expect(send).toHaveBeenCalledTimes(1);
   });
 
+  it('delays a job without using up an attempt', async () => {
+    const id = await seedJob({ attempts: 2 });
+    const until = new Date(Date.now() + 3_600_000);
+    const send = vi.fn<ChannelSender['send']>(async () => ({ delayUntil: until }));
+    await startWorker([sender('push', send)]);
+
+    await waitUntil(async () => expect(send).toHaveBeenCalledTimes(1));
+    await waitUntil(async () =>
+      expect(await jobRow(id)).toMatchObject({ status: 'pending', attempts: 2, lockedUntil: null }),
+    );
+
+    const row = await jobRow(id);
+    expect(row.retryInSeconds).toBeGreaterThan(3_590);
+    expect(row.retryInSeconds).toBeLessThanOrEqual(3_600);
+
+    await delay(300);
+    expect(send).toHaveBeenCalledTimes(1); // not claimed again before the time
+  });
+
   it('schedules a retry with backoff after a temporary error', async () => {
     const id = await seedJob();
     await startWorker([

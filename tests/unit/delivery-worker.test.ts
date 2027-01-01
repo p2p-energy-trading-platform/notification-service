@@ -59,6 +59,7 @@ function fakeQueue(jobs: DeliveryJob[]) {
     }),
     markSent: vi.fn<DeliveryQueue['markSent']>(async () => undefined),
     markSkipped: vi.fn<DeliveryQueue['markSkipped']>(async () => undefined),
+    markDelayed: vi.fn<DeliveryQueue['markDelayed']>(async () => undefined),
     markRetry: vi.fn<DeliveryQueue['markRetry']>(async () => undefined),
     markFailed: vi.fn<DeliveryQueue['markFailed']>(async () => undefined),
   };
@@ -93,6 +94,15 @@ describe('createChannelWorker', () => {
     const queue = await runOnce(async () => ({ skipReason: 'email_unverified' }), [job()]);
 
     expect(queue.markSkipped).toHaveBeenCalledWith(job(), 'email_unverified');
+    expect(queue.markSent).not.toHaveBeenCalled();
+    expect(queue.markRetry).not.toHaveBeenCalled();
+  });
+
+  it('delays a job until the given time, without sending or retrying', async () => {
+    const until = new Date('2027-01-02T01:30:00Z');
+    const queue = await runOnce(async () => ({ delayUntil: until }), [job()]);
+
+    expect(queue.markDelayed).toHaveBeenCalledWith(job(), until);
     expect(queue.markSent).not.toHaveBeenCalled();
     expect(queue.markRetry).not.toHaveBeenCalled();
   });
